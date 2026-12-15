@@ -4492,7 +4492,7 @@ const _stp=step;step=function(dt){const r=_stp.apply(this,arguments);try{if(!S||
   const tg=(u.lk&&u.lk.hp>0&&!u.lk.out)?u.lk:near2(u);
   const atk=u.la24!=null&&S.b24k-u.la24<Math.max(2.2,(d.rate||1)+.6);
   if(tg&&atk){// attacking
-   if(!u.a24||u.a24.tg!==tg){u.a24={tg,hp:tg.hp,t:0}}else{u.a24.t+=e;if(tg.hp<u.a24.hp-.5){u.a24.hp=tg.hp;u.a24.t=0}else if(u.a24.t>=4){u.ign=tg;u.ignT=5;u.a24=null;u.lt=null;log(u,'target',tg)}}
+   const hv=tg.hp+(tg.shd>0?tg.shd:0);if(!u.a24||u.a24.tg!==tg){u.a24={tg,hp:hv,t:0}}else{u.a24.t+=e;if(hv<u.a24.hp-.5){u.a24.hp=hv;u.a24.t=0}else if(u.a24.t>=4){u.ign=tg;u.ignT=5;u.a24=null;u.lt=null;log(u,'target',tg)}}
    u.w24=null;continue}
   u.a24=null;
   if(!u.w24){u.w24={x:u.x,y:u.y,t:0,n:0};continue}
@@ -4967,4 +4967,67 @@ try{if(window.b19&&b19.ES)Object.assign(b19.ES,{
 "Do not touch the yellow panel.":"No toques el panel amarillo.","Four seconds to charge. One second to regret it.":"Cuatro segundos para cargar. Un segundo para arrepentirse.","Wool socks on the hangar floor. Every single time.":"Calcetines de lana en el piso del hangar. Siempre.","Swing shift splits up to cover both doors.":"El turno se divide para cubrir ambas puertas.","The black box always survives.":"La caja negra siempre sobrevive.","Tested against hail, forklifts and Monday mornings.":"Probado contra granizo, montacargas y lunes por la mañana.","Please place all incoming projectiles in the gray bin.":"Por favor coloque todos los proyectiles en la bandeja gris.","Great benefits. Mandatory overtime.":"Buenas prestaciones. Horas extra obligatorias.","Every bump gets a bandage.":"Cada golpe recibe una curita.","The 40-ton press just dropped. Again.":"La prensa de 40 toneladas cayó. Otra vez."})}catch(e){}
 window.b37={CALL};
 })()}catch(e){try{fbLog("addon b37: "+(e&&e.message||e))}catch(_){}}
+try{(function(){
+// ===== Build 88: web app polish, iPhone haptics, friends leaderboard, card-of-the-day quest =====
+const ES=()=>P.lang==='es';
+const cm=n=>(n|0).toLocaleString("en-US");
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const css=document.createElement('style');css.textContent=`
+#b38bar{position:fixed;left:50%;top:calc(40px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:8px;max-width:94vw;width:360px;background:linear-gradient(90deg,#1d2b4a,#141c30);border:2px solid #ffd400;border-radius:14px;padding:8px 10px;color:#fff;font:13px system-ui;box-shadow:0 6px 20px #000a}
+#b38bar b{font-family:LilitaOne,system-ui;font-weight:400;font-size:15px;color:#ffd400;display:block}
+#b38bar .t{flex:1;min-width:0}#b38bar button{flex:none;width:auto;padding:7px 12px;margin:0}
+#b38bar .x{background:none;border:0;color:#9ab;font-size:18px;padding:4px 6px}
+.b38lb{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#ffffff10;margin:4px 0}
+.b38lb.me{background:#ffd40026;border:1px solid #ffd400}
+.b38lb .rk{width:26px;text-align:center;font:18px LilitaOne,system-ui;color:#ffd400}
+.b38lb img,.b38lb i{width:34px;height:34px;border-radius:50%;object-fit:cover;font-style:normal;font-size:24px;text-align:center;line-height:34px;background:#0004}
+.b38lb .nm{flex:1;min-width:0;font-weight:800}.b38lb .nm small{display:block;font-weight:400;color:#9ab;font-size:11px}
+.b38lb .tp{font:16px LilitaOne,system-ui;color:#ffd400}
+.b38q{display:block;margin-top:2px;color:#ffd400;font-size:11px}`;
+document.head.appendChild(css);
+function bar(id,title,txt,btn,onGo,onX){if(document.getElementById('b38bar'))return;const d=document.createElement('div');d.id='b38bar';d.dataset.k=id;d.innerHTML=`<div class="t"><b>${title}</b>${txt}</div>${btn?`<button class="b1" id="b38go">${btn}</button>`:''}<button class="x" id="b38x" aria-label="Close">✕</button>`;document.body.appendChild(d);if(ES()&&window.b19)b19.trAll(d);
+ const go=document.getElementById('b38go');if(go)go.onclick=()=>{d.remove();onGo&&onGo()};document.getElementById('b38x').onclick=()=>{d.remove();onX&&onX()}}
+const idle=()=>!running&&!document.querySelector('#sh[style*="flex"]');
+function whenIdle(f){const t=setInterval(()=>{if(idle()){clearInterval(t);f()}},1500)}
+// #4 new version ready (web version with offline cache)
+if(!NATIVE&&'serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let shown=0;
+ const show=()=>{if(!had||shown)return;shown=1;whenIdle(()=>bar('upd','✨ New version ready','Tap Update to load the latest Aero Arena.','Update',()=>location.reload()))};
+ navigator.serviceWorker.addEventListener('controllerchange',show);
+ const watch=r=>{if(!r)return;r.addEventListener('updatefound',()=>{const w=r.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'||w.state==='activated')show()})})};
+ navigator.serviceWorker.getRegistration().then(r=>{if(r)watch(r);else navigator.serviceWorker.ready.then(watch)}).catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
+ setInterval(()=>{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})},30*60e3)}
+// #6 install button (Android Chrome and other browsers that support it)
+let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(P.b38i)return;whenIdle(()=>bar('ins','📲 Install Aero Arena','Add it to your home screen. It runs full screen and works offline.','Install',()=>{dp.prompt();dp.userChoice.finally(()=>{dp=null})},()=>{P.b38i=1;saveP()}))});
+window.addEventListener('appinstalled',()=>{P.b38i=1;saveP();const b=document.getElementById('b38bar');if(b&&b.dataset.k==='ins')b.remove()});
+// #5 iPhone Safari: how to add to home screen (once)
+if(IOS&&!NATIVE&&!STANDALONE&&/github\.io$|zachsapps\.org$|localhost$/.test(location.hostname)&&!P.b38a)setTimeout(()=>whenIdle(()=>bar('ios','📲 Put it on your home screen','Tap <b style="display:inline;font:inherit;color:#9cf">Share ⬆</b> at the bottom, then <b style="display:inline;font:inherit;color:#9cf">Add to Home Screen</b>. It opens full screen like an app.','Got it',()=>{P.b38a=1;saveP()},()=>{P.b38a=1;saveP()})),4000);
+// #7 iPhone haptics: iOS has no navigator.vibrate, so route vibration through the Haptics plugin
+try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(NATIVE&&H&&!navigator.vibrate){
+ const one=ms=>{try{if(ms<=15)H.impact({style:'LIGHT'});else if(ms<=45)H.impact({style:'MEDIUM'});else H.impact({style:'HEAVY'})}catch(e){}};
+ navigator.vibrate=function(p){const a=Array.isArray(p)?p:[p];let t=0;for(let i=0;i<a.length;i++){if(i%2===0&&a[i]>0){const ms=a[i];setTimeout(()=>one(ms),t)}t+=a[i]|0}return true};window.b38hap=1}}catch(e){}
+// #8 friends leaderboard
+const _fi=frInfo;frInfo=function(x){return Object.assign(_fi.call(this,{}),{bt:P.best|0,wn:P.w|0},x||{})};
+const _fs=frSeen;frSeen=function(o){_fs.apply(this,arguments);try{const f=(P.fr||[]).find(z=>z.g==o.g);if(f){if(o.bt!=null)f.bt=o.bt|0;if(o.wn!=null)f.wn=o.wn|0}}catch(e){}};
+function arN(t){try{return ARENAS[arIdx(t|0)].n}catch(e){return ''}}
+function lbSheet(){FRO=false;const me={me:1,n:lvMe().name,f:myFace()||'',tp:P.tro|0,bt:Math.max(P.best|0,P.tro|0),wn:P.w|0};
+ const L=[me].concat((P.fr||[]).map(f=>({n:f.n,f:f.f,tp:f.tp|0,bt:Math.max(f.bt|0,f.tp|0),wn:f.wn,ts:f.ts}))).sort((a,b)=>b.tp-a.tp||b.bt-a.bt);
+ const md=['🥇','🥈','🥉'];
+ sheet(`<h3 style="text-align:center;margin:0">🏅 Friends leaderboard</h3><p style="text-align:center;color:#9ab;font-size:12px;margin:2px 0 8px">Ranked by trophies. Tap Refresh on the Friends screen to update scores.</p>
+ ${L.map((e,i)=>`<div class="b38lb${e.me?' me':''}"><span class="rk">${md[i]||i+1}</span>${e.f&&SRC['face_'+e.f]?`<img src="${SRC['face_'+e.f]}">`:'<i>👷</i>'}<span class="nm">${esc(e.n)}${e.me?' <small style="display:inline;color:#ffd400">(you)</small>':''}<small>${arN(e.tp)}${e.bt>e.tp?' · best 🏆 '+cm(e.bt):''}${e.wn!=null?' · '+cm(e.wn)+' wins':''}${!e.me&&e.ts?' · seen '+ago(e.ts):''}</small></span><span class="tp">🏆 ${cm(e.tp)}</span></div>`).join('')}
+ ${(P.fr||[]).length?'':'<div class="emp"><b>👫</b>Add friends to see how you stack up.</div>'}
+ <div class="row"><button class="b2" id="b38lbk">Back</button></div>`);
+ $('b38lbk').onclick=()=>friendsSheet()}
+const _fsh=friendsSheet;friendsSheet=function(){const r=_fsh.apply(this,arguments);try{const h=$('shi').querySelector('h3');if(h&&!$('b38lbb')){const b=document.createElement('button');b.className='b1';b.id='b38lbb';b.style.cssText='display:block;width:auto;margin:6px auto 0;padding:6px 14px';b.textContent='🏅 Leaderboard';b.onclick=lbSheet;h.insertAdjacentElement('afterend',b);if(ES()&&window.b19)b19.trAll(b)}}catch(e){}return r};
+window.b38lb=lbSheet;
+// #9 card of the day quest: win 3 ladder/campaign battles with it in your deck
+const FQN=3,FQR=[{k:'coin',n:300},{k:'key',n:1}];
+function fq(){const d=dayId();if(!P.fq||P.fq.d!==d)P.fq={d,n:0,done:0};return P.fq}
+const _fh=featHtml;featHtml=function(){let h=_fh.apply(this,arguments);try{if(h){const q=fq(),k=featK();const t=q.done?'✅ Quest done: +💵 300 and 🗝 1 key':(deck.includes(k)?'🎯 Quest: win '+FQN+' with it in your deck ('+q.n+'/'+FQN+') · 💵 300 + 🗝 key':'🎯 Put it in your deck and win '+FQN+' for 💵 300 + 🗝 key');h=h.replace('</small></div></div>','</small><span class="b38q">'+t+'</span></div></div>')}}catch(e){}return h};
+const _end=end;end=function(w){const r=_end.apply(this,arguments);try{if(w>0&&!S.sim&&!S.flat&&!isLv(S.mode)&&S.mode!=='practice'){const k=featK(),q=fq();if(!q.done&&deck.includes(k)){q.n++;if(q.n>=FQN){q.done=1;grant({k:'multi',a:FQR});setTimeout(()=>{try{toast('⭐ Card of the day quest done! +💵 300 + 🗝 1 Crate Key',4000)}catch(_){}},3200)}else setTimeout(()=>{try{toast('⭐ '+D[k].n+': '+q.n+'/'+FQN+' wins',2500)}catch(_){}},3200);saveP()}}}catch(e){}return r};
+try{if(window.b19&&b19.ES)Object.assign(b19.ES,{"✨ New version ready":"✨ Nueva versión lista","Tap Update to load the latest Aero Arena.":"Toca Actualizar para cargar el último Aero Arena.","Update":"Actualizar","📲 Install Aero Arena":"📲 Instala Aero Arena","Add it to your home screen. It runs full screen and works offline.":"Agrégalo a tu pantalla de inicio. Funciona en pantalla completa y sin conexión.","Install":"Instalar","📲 Put it on your home screen":"📲 Ponlo en tu pantalla de inicio","Got it":"Entendido","🏅 Leaderboard":"🏅 Clasificación","🏅 Friends leaderboard":"🏅 Clasificación de amigos","Ranked by trophies. Tap Refresh on the Friends screen to update scores.":"Ordenado por trofeos. Toca Actualizar en Amigos para refrescar los puntajes.","Back":"Atrás","Add friends to see how you stack up.":"Agrega amigos para ver cómo te comparas."})}catch(e){}
+window.b38={NATIVE,IOS,STANDALONE};
+})()}catch(e){try{fbLog("addon b38: "+(e&&e.message||e))}catch(_){}}
 </script></body></html>
