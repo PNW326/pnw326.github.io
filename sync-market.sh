@@ -13,8 +13,8 @@ mkdir -p "$CONF"; chmod 700 "$CONF"
 if [ ! -s "$KEYF" ]; then
   say "GitHub key"
   echo "Paste your read-only GitHub key (starts with github_pat_), then press Enter."
-  echo "(Nothing shows while you paste. That's normal.)"
-  read -rs KEY; echo
+  echo "Paste it, check it appeared, then press Enter."
+  read -r KEY; KEY=$(printf '%s' "$KEY" | tr -d '[:space:]'); printf '\033[1A\033[2K'   # hide it again
   case "$KEY" in github_pat_*|ghp_*) ;; *) echo "That doesn't look like a GitHub key. Run again."; exit 1;; esac
   printf '%s' "$KEY" > "$KEYF"; chmod 600 "$KEYF"
 fi
