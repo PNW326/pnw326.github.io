@@ -15,7 +15,7 @@
   {"id": "dans-dumpster-toss", "title": "Dan's Dumpster Toss", "category": "Arcade", "emoji": "🗑️", "blurb": "Toss garbage bags into the dumpster for points.", "play": "https://claude.ai/artifact/6SoBCo3rLhBodRJVncwVjS"},
   {"id": "dice-rollers", "title": "Dice Rollers", "category": "Arcade", "emoji": "🎲", "blurb": "Neon dice rolling with holographic dice.", "play": "https://claude.ai/artifact/MkS4F9kKjQUTJQMMNUFQvS"},
   {"id": "forklift-shift", "title": "Forklift Shift", "category": "Arcade", "emoji": "🚜", "blurb": "Run a forklift around a 3D warehouse."},
-  {"id": "aero-arena-royale", "title": "Aero Arena Royale", "category": "Strategy", "emoji": "🏰", "blurb": "Tower battle with Packing Peanut monsters.", "private": true},
+  {"id": "aero-arena-royale", "title": "Aero Arena Royale", "category": "Strategy", "emoji": "🏰", "blurb": "Tower battle with Packing Peanut monsters. On iPhone: open it, tap Share, then Add to Home Screen.", "play": "play/aero-arena-royale/", "private": true},
   {"id": "hit-or-miss", "title": "Hit or Miss", "category": "Strategy", "emoji": "💣", "blurb": "Artillery tank duels. Aim, fire, adjust."},
   {"id": "hold-em-with-zach", "title": "Hold 'Em with Zach", "category": "Strategy", "emoji": "♠️", "blurb": "Six-handed Texas Hold'em hosted by Zach.", "play": "https://claude.ai/artifact/RAcomMpZXQAP2tfTd263C4"},
   {"id": "legend-of-zippy", "title": "The Legend of Zippy", "category": "Adventure", "emoji": "🗡️", "blurb": "A Zelda-style adventure starring Zippy.", "private": true},
