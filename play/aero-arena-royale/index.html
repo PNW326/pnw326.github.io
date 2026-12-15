@@ -5298,10 +5298,10 @@ try{(function(){
 // ===== Zach's Birthday crate art: loads and shows only from March 26, 2027 =====
 const ON=()=>{try{return Date.now()>=new Date(2027,2,26).getTime()}catch(e){return false}};
 let ld=0;function load(){if(ld||!ON())return;ld=1;const L=(k,src)=>{const i=new Image();i.onload=()=>{IMG[k]=i;SRC[k]=src;try{delete CIC.hzbd}catch(e){}};i.src=src};
- L('crh_zbd','img/zbd/crz_closed.webp');L('crz_open','img/zbd/crz_open.webp');L('crz_coins','img/zbd/crz_coins.webp')}
+ L('crh_zbd','img/zbd/crz_closed.webp');L('crz_crack','img/zbd/crz_crack.webp');L('crz_open','img/zbd/crz_open.webp');L('crz_coins','img/zbd/crz_coins.webp')}
 load();setInterval(load,60000);
 const _ca=crateAnim;crateAnim=function(k,done){if(k!=='hzbd'||!ON()||!SRC.crh_zbd||!SRC.crz_open||!SRC.crz_coins)return _ca.apply(this,arguments);
- const seq=['crh_zbd','crh_zbd','crh_zbd','crz_open','crz_coins','crz_coins'];
+ const seq=['crh_zbd','crh_zbd','crz_crack','crz_open','crz_coins','crz_coins'];
  sheet(`<div class="cranw" id="cranw">${SRC.fxrays?`<img class="crays2" src="${SRC.fxrays}">`:'<i class="crays"></i>'}${SRC.fxconf?`<img class="cconf" src="${SRC.fxconf}">`:''}<img id="cran" style="height:190px;transition:transform .08s;position:relative"></div>`);let n=0;const im=$('cran');
  const tk=()=>{if(!im.isConnected){done();return}if(n>=seq.length){done();return}im.src=SRC[seq[n]];im.style.transform=n<3?`rotate(${n%2?8:-8}deg) scale(${1+n*.04}) translateY(${n%2?-4:2}px)`:'scale(1.15)';
   if(n<3){sfx('tick');vib(20+n*6)}else if(n===3){sfx('pop');vib(30)}else if(n===4){sfx('boom');vib([40,30,80]);const w=$('cranw');if(w)w.classList.add('burst');try{window.b40fx&&b40fx('cf')}catch(e){}}
