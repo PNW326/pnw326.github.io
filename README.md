@@ -14,6 +14,19 @@ Anyone without a link sees "Android: ask Zach for a link" on those games.
 
 ### One-time server setup
 
+**If the droplet runs the Docker market** (folder `/home/marketdeploy/Zachs_App_Market_HTTPS_Ready`,
+with caddy on port 443), use `sync-market.sh` instead. It keeps that market's
+`private-apks` folder filled from the private repos and changes nothing else:
+
+    curl -fsSLo sync.sh https://raw.githubusercontent.com/PNW326/pnw326.github.io/main/sync-market.sh && bash sync.sh
+
+`setup-server.sh` below is for a plain server with nginx; on the Docker market it
+stops without changing anything.
+
+GitHub Pages serves this public repo, so it can never hold the APKs. They stay
+on the droplet.
+
+
 On the DigitalOcean droplet, as root:
 
     curl -fsSLo setup.sh https://raw.githubusercontent.com/PNW326/pnw326.github.io/main/setup-server.sh && bash setup.sh

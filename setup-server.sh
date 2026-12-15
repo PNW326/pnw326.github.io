@@ -27,6 +27,13 @@ stop() { printf '\n\033[1;31mSTOPPED: %s\033[0m\n' "$*"; exit 1; }
 
 [ "$(id -u)" = 0 ] || stop "Run this as root (type: sudo bash setup-server.sh)."
 
+# The droplet's Docker market (market + caddy) has its own helper. Use that, not this.
+if [ -d /home/marketdeploy/Zachs_App_Market_HTTPS_Ready ]; then
+  stop "This server runs your Docker market, so this script changes nothing here.
+Run sync-market.sh instead:
+  curl -fsSLo sync.sh https://raw.githubusercontent.com/PNW326/pnw326.github.io/main/sync-market.sh && bash sync.sh"
+fi
+
 # ---------------------------------------------------------------- packages
 say "Installing what's needed (git, nginx, curl, python3)"
 export DEBIAN_FRONTEND=noninteractive
