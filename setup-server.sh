@@ -15,7 +15,7 @@
 # Safe to run again; it keeps your key and your existing links.
 set -euo pipefail
 
-SITE_REPO="https://github.com/PNW326/-zachs-app-market.git"
+SITE_REPO="https://github.com/PNW326/pnw326.github.io.git"
 SITE_DIR="/var/www/zachsapps-site"
 DATA_DIR="/var/lib/zachsapps"
 CONF_DIR="/etc/zachsapps"

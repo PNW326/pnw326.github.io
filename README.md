@@ -16,7 +16,7 @@ Anyone without a link sees "Android: ask Zach for a link" on those games.
 
 On the DigitalOcean droplet, as root:
 
-    curl -fsSLo setup.sh https://raw.githubusercontent.com/PNW326/-zachs-app-market/main/setup-server.sh && bash setup.sh
+    curl -fsSLo setup.sh https://raw.githubusercontent.com/PNW326/pnw326.github.io/main/setup-server.sh && bash setup.sh
 
 It asks for a read-only GitHub key (fine-grained token with **Contents: Read-only**
 on super-aero-bowl, legend-of-zippy, aero-arena-royale and aero-controls-knockout), sets up nginx, keeps
