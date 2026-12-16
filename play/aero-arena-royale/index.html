@@ -5532,4 +5532,14 @@ setTimeout(()=>{try{if(isDec()&&!(P.pso||{}).hload&&own('loader')){const y=new D
 try{Object.assign(b19.ES,{'🎨 Premium skins':'🎨 Aspectos premium'})}catch(e){}
 window.b46={draw,act,shopSec,price,row};
 })()}catch(e){try{fbLog("addon b46: "+(e&&e.message||e))}catch(_){}}
+try{(function(){
+// ===== Build 96: new card pictures for the 10 stand-in cards (made with Hugging Face) =====
+const KS=['arcf','quake','ncrew','phx','rcr','sfcap','shld','spark','stech','tsa'];
+const URL=k=>'img/cards/'+k+'.webp';
+KS.forEach(k=>{const i=new Image();i.src=URL(k)});
+function apply(){try{if(Object.keys(ICON).length<60||!ICON.temps)return;KS.forEach(k=>{if(D[k]&&ICON[k]!==URL(k))ICON[k]=URL(k)})}catch(e){}}
+const _mk=mkIcons;mkIcons=function(){const r=_mk.apply(this,arguments);apply();return r};
+[800,2000,5000].forEach(t=>setTimeout(apply,t));
+window.b47={KS,apply};
+})()}catch(e){try{fbLog("addon b47: "+(e&&e.message||e))}catch(_){}}
 </script></body></html>
