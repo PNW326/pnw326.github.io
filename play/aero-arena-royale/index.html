@@ -2491,7 +2491,7 @@ async function lvOpen(role,code){lvLeave();const R=await roomNS();const st=t=>{c
  if($('shi')&&role=='host'){const box=document.createElement('div');box.innerHTML=`<div style="font:44px LilitaOne,system-ui;letter-spacing:10px;color:#ffd400;text-align:center;margin:6px 0">${code}</div><div class="row"><button class="b2" id="lvsh">📤 Invite</button></div>`;$('lvs').before(box);$('lvsh').onclick=()=>l2Invite(code,0)}
  room.onPeers(ch=>{if(!LV||LV.room!==room)return;const want=role=='host'?'guest':'host';const others=ch.peers.filter(p=>!p.isMe&&p.presence&&p.presence.role===want);const o=others[0];if(role=='host'){const sp=ch.peers.filter(p=>!p.isMe&&p.presence&&p.presence.role=='spec').length;LV.nspec=sp;try{b14cheers(ch.peers)}catch(e){}}if(role=='spec'){if(o&&o.presence.s){LV.lastSeen=Date.now();if(!LV.started){LV.started=true;LV.opp={deck:[],face:o.presence.face||'',sk:'',name:String(o.presence.name||'Host')};lvStartSpec()}lvGuestIn(o.presence)}else if(!LV.started)st('Connected · waiting for the match to start…');return}
   if(o){LV.lastSeen=Date.now();LV.oppPeer=o.peer;const pr=o.presence;if(pr.v!==DK.length){st('Your coworker has a different game version. Both reload the game and try again.');return}
-   if(!LV.started){LV.opp={deck:(pr.deck||[]).filter(k=>D[k]&&!D[k].nocard&&k!='meeting').slice(0,8),face:CREWF[pr.face]?pr.face:'',sk:SKN[pr.sk]&&SKN[pr.sk].veh>=6?pr.sk:'',name:String(pr.name||'Coworker').slice(0,20),gid:typeof pr.gid=='string'?pr.gid.slice(0,12):''};
+   if(!LV.started){LV.opp={deck:(pr.deck||[]).filter(k=>D[k]&&!D[k].nocard&&k!='meeting').slice(0,8),face:CREWF[pr.face]?pr.face:'',sk:SKN[pr.sk]&&SKN[pr.sk].veh>=6?pr.sk:'',name:String(pr.name||'Coworker').slice(0,20),gid:typeof pr.gid=='string'?pr.gid.slice(0,12):''};try{window.b46opp&&b46opp(pr)}catch(e){}
     if(role=='guest'&&Array.isArray(pr.mi)&&pr.mi.length==8&&!LV.mig){LV.mig=1;window.LVDDK=pr.mi.filter(k=>D[k]&&!D[k].nocard).slice(0,8);room.presence(Object.assign({role,ready:1},lvMe())).catch(()=>{});toast('🪞 Mirror match! You both get the same 8 cards');return}
     if(role=='guest'&&pr.dr&&!window.LVDDK&&!LV.drg){LV.drg=1;sfx('pop');l2Draft(dk=>{window.LVDDK=dk;closeSheet();toast('Deck drafted! Starting soon…');if(LV&&LV.room===room)room.presence(Object.assign({role,ready:1},lvMe())).catch(()=>{})},String(pr.ds||'d'+code));return}
     if(role=='guest'&&LV.drg&&!window.LVDDK)return;
@@ -4641,7 +4641,7 @@ const VEH=k=>{const d=D[k]||{};return !!(d.veh||d.tank||d.scrub||d.fuse||['forkl
 function sc(k){const d=D[k]||{};return d.veh||d.fly||d.fuse||d.peanut||d.tank||k=='ninja'?1:(d.r||10)/10}
 const DL=.7;
 // Death animations (drawn from the ghost list; one entry per fallen troop)
-function dd(u){const k=u.k,d=D[k]||{},p=Math.min(1,1-u.l/DL);if(p<0)return;const s=sc(k),side=u.sd||(u.sd=(u.x<180?-1:1));g.save();
+function dd(u){window.b46dg=u;try{return dd0(u)}finally{window.b46dg=null}}function dd0(u){const k=u.k,d=D[k]||{},p=Math.min(1,1-u.l/DL);if(p<0)return;const s=sc(k),side=u.sd||(u.sd=(u.x<180?-1:1));g.save();
  if(d.horde){const x=u.x+side*62*p,y=u.y-Math.abs(Math.sin(p*PI*5))*3;g.globalAlpha=Math.max(0,1-p*p);try{unit(k,x,y,s,u.t,(u.ph||0)+p*24,0,side>0?0:PI,null)}catch(e){}}
  else if(d.fly){const y=u.y+p*p*24;g.globalAlpha=Math.max(0,1-p*1.1);g.translate(u.x,y);g.rotate(side*.35*p);g.scale(1-.35*p,1-.35*p);try{unit(k,0,0,s,u.t,u.ph||0,0,u.a,null)}catch(e){}}
  else if(VEH(k)){const r=side*Math.min(1,p*2.4)*1.2;g.globalAlpha=p<.55?1:Math.max(0,1-(p-.55)/.45);g.translate(u.x+side*4*p,u.y+8);g.rotate(r);try{unit(k,0,-8,s,u.t,u.ph||0,0,u.a,null)}catch(e){}
@@ -4651,7 +4651,7 @@ function dd(u){const k=u.k,d=D[k]||{},p=Math.min(1,1-u.l/DL);if(p<0)return;const
 // Deploy callouts
 const CALL={forklift:["Comin' through!","¡Abran paso!"],rush:["Rush hour!","¡Hora pico!"],tug:["Tug coming in!","¡Ahí va el remolcador!"],marsh:["Wave 'em in!","¡Por aquí, por aquí!"],ninja:["Ninja on the floor!","¡Ninja en la bodega!"],rats:["Squirrels, go!","¡Ardillas, a ellos!"],loader:["Heave ho!","¡Arriba!"],temps:["Temps, clock in!","¡Temporales, a fichar!"],foreman:["Foreman's here!","¡Llegó el capataz!"],stabby:["Tank rolling!","¡Tanque en marcha!"],cargo:["Package incoming!","¡Paquete en camino!"],deicer:["De-icer up!","¡Descongelador listo!"],jack:["Pallet jack, go!","¡Transpaleta, vamos!"],cart:["Supply run!","¡Carrito en camino!"]};
 let lastCall=0;
-const _pl=play;play=function(i){const k=S&&S.hand?S.hand[i]:null;const r=_pl.apply(this,arguments);try{if(r&&k&&CALL[k]&&!S.sim&&!/^live/.test(S.mode||'')&&!P.dvoff){const n=performance.now();if(n-lastCall>5000){lastCall=n;say(CALL[k][P.lang==='es'?1:0])}}}catch(e){}return r};
+const _pl=play;play=function(i){const k=S&&S.hand?S.hand[i]:null;const r=_pl.apply(this,arguments);try{if(r&&k&&CALL[k]&&!S.sim&&!/^live/.test(S.mode||'')&&!P.dvoff){const n=performance.now();if(n-lastCall>5000){lastCall=n;say((window.b46call&&b46call(k))||CALL[k][P.lang==='es'?1:0])}}}catch(e){}return r};
 // Evolution reveal
 const _eu=evoUnlock;evoUnlock=function(k){const had=!!(P.evu&&P.evu[k]);const r=_eu.apply(this,arguments);try{if(!had&&P.evu&&P.evu[k])setTimeout(()=>evoReveal(k),350)}catch(e){}return r};
 function evoReveal(k){const o=document.createElement('div');o.id='b29ev';o.innerHTML=`<div class="rays"></div><div class="cd"><img src="${ICON[k]}"><b>${D[k].n}</b></div><h2>EVOLVED!</h2><p>${EVO[k]||''}</p><small>Tap to continue</small>`;document.body.appendChild(o);o.onclick=()=>o.remove();setTimeout(()=>{try{o.remove()}catch(e){}},7000);try{vib([20,40,20,40,120])}catch(e){}if(P.lang==='es'&&window.b19)b19.trAll(o)}
@@ -4950,7 +4950,7 @@ const T=k=>((P.st2||{})[k]|0);
 ACH.push(['rf10','Return to Sender','Bounce 10 shots back with the TSA Agent',()=>T('rf')>=10,250],['rb5','Black Box Hero','Rebuild 5 Phoenix Drones',()=>T('rb')>=5,250],['su20','Hiring Spree','Sign up 20 rivals with the Recruiter',()=>T('su')>=20,300],['sb10','Shield Breaker','Break 10 rival shields',()=>T('sb')>=10,250],['hl2k','First Aid','Heal 2,000 health with the Safety Captain',()=>T('hl')>=2000,300],['af3','Triple Strike','Hit 3 targets with one Arc Flash',()=>T('af')>=1,200]);
 // deploy callouts for the 13 newest cards (b29 handles the older ones)
 const CALL={pushb:["Pushing back!","¡Empujando!"],cater:["Lunch is served!","¡La comida está servida!"],birds:["Incoming gulls!","¡Ahí vienen las gaviotas!"],arcf:["Arc flash!","¡Arco eléctrico!"],spark:["Charging up!","¡Cargando!"],stech:["Static on the floor!","¡Estática en el piso!"],ncrew:["Night crew, split up!","¡Turno de noche, sepárense!"],phx:["Phoenix airborne!","¡Fénix en el aire!"],shld:["Shields up!","¡Escudos arriba!"],tsa:["Tray up!","¡Bandeja arriba!"],rcr:["We're hiring!","¡Estamos contratando!"],sfcap:["Safety first!","¡La seguridad primero!"],quake:["Hold on to something!","¡Agárrense!"]};
-let last=0;const _pl=play;play=function(i){const k=S&&S.hand?S.hand[i]:null;const r=_pl.apply(this,arguments);try{if(r&&k&&CALL[k]&&!S.sim&&!/^live/.test(S.mode||'')&&!P.dvoff){const n=performance.now();if(n-last>5000&&!(window.speechSynthesis&&speechSynthesis.speaking)){last=n;say(CALL[k][P.lang==='es'?1:0])}}}catch(e){}return r};
+let last=0;const _pl=play;play=function(i){const k=S&&S.hand?S.hand[i]:null;const r=_pl.apply(this,arguments);try{if(r&&k&&CALL[k]&&!S.sim&&!/^live/.test(S.mode||'')&&!P.dvoff){const n=performance.now();if(n-last>5000&&!(window.speechSynthesis&&speechSynthesis.speaking)){last=n;say((window.b46call&&b46call(k))||CALL[k][P.lang==='es'?1:0])}}}catch(e){}return r};
 // Spanish descriptions for the 10 newest cards
 try{if(window.b19&&b19.ES)Object.assign(b19.ES,{
 "Arc Flash strikes the 3 enemies with the most health in the area, stuns them for a moment and resets their attacks.":"El Arco Eléctrico golpea a los 3 enemigos con más vida del área, los aturde un momento y reinicia sus ataques.",
@@ -5452,4 +5452,84 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 try{Object.assign(b19.ES,{'✨ Premium skin':'✨ Aspecto premium'})}catch(e){}
 window.b45={PS,pOf,icons};
 })()}catch(e){try{fbLog("addon b45: "+(e&&e.message||e))}catch(_){}}
+try{(function(){
+// ===== Build 95: Premium skin polish =====
+const ES=()=>P.lang==='es';
+const PS=window.b45PS;if(!PS)return;
+const BY={};Object.entries(PS).forEach(([id,v])=>BY[v.k]=id);
+const isDec=()=>new Date().getMonth()===11&&new Date().getDate()<=30;
+const price=id=>id==='hload'&&isDec()?80:PS[id].g;
+const pOf=k=>window.b45pOf(k);
+const nm=id=>ES()?PS[id].es:PS[id].n;
+// ---------- one drawing routine for every case (alive, dying, opponent, replay) ----------
+function draw(v,x,y,s,tm,ph,a,u,lab){
+ const i=v.img;if(!i.complete||!i.naturalWidth)return false;
+ if(a==null)a=tm?Math.PI/2:-Math.PI/2;
+ const ca=Math.cos(a),sa=Math.sin(a),hz=v.k==='ninja'&&Math.abs(ca)>Math.abs(sa)*1.3,dn=!hz&&sa>.25,flip=hz&&ca<0;let f;
+ if(u&&u.dsh>0)f=3;else if(u&&u.at>0)f=8+Math.min(7,(1-u.at/.45)*8|0);else f=(ph*v.wr|0)%8;
+ const m=dn?v.a:v.b,row=(dn?2:0)+(f>>3),col=f&7,sc=s/(v.sn||1),kk=v.H*sc/m[2],W=112*kk;
+ const ga=g.globalAlpha;g.save();g.translate(x,y);g.scale(sc*1.25,sc*1.25);ring(tm);g.restore();
+ if(v.k==='ninja'&&u&&u.dsh>0&&!P.lowg){g.save();g.globalAlpha=ga*.4;g.strokeStyle='#28f0ff';g.lineWidth=4*sc;g.lineCap='round';g.beginPath();g.moveTo(x-ca*26*sc,y-8*sc-sa*26*sc);g.lineTo(x,y-8*sc);g.stroke();g.strokeStyle='#ff3cc8';g.lineWidth=2*sc;g.beginPath();g.moveTo(x-ca*20*sc+3,y-6*sc-sa*20*sc);g.lineTo(x+3,y-6*sc);g.stroke();g.restore()}
+ if(flip){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(i,col*112,row*112,112,112,-m[0]*kk,y+11*sc-m[1]*kk,W,W);g.restore()}
+ else g.drawImage(i,col*112,row*112,112,112,x-m[0]*kk,y+11*sc-m[1]*kk,W,W);
+ if(v.k==='forklift'&&u&&u.hp>0&&!S.sim&&!(typeof rp!=='undefined'&&rp)&&(u.ph*10|0)%3==0&&Math.random()<.2)S.fx.push({x:x+(Math.random()-.5)*12,y:y+10,l:.4,m:.4,r:5,c:'255,215,90'});
+ if(lab){g.save();g.globalAlpha=ga*Math.min(1,(1.8-u.age)*2);g.font='800 9px LilitaOne,system-ui';const t='🎨 '+lab,w=g.measureText(t).width+10,ty=y-v.H*sc-6;g.fillStyle='#000a';g.beginPath();g.roundRect(x-w/2,ty-9,w,13,6);g.fill();g.fillStyle='#ffd400';g.textAlign='center';g.fillText(t,x,ty+1);g.restore()}
+ return true}
+window.b46draw=draw;
+const oppSk=(k,kind)=>{try{if(!S||!/^live/.test(S.mode||'')||!LV||!LV.opp)return null;const m=LV.opp[kind];return m&&typeof m==='object'?m[k]:null}catch(e){return null}};
+const _un=unit;unit=function(k,x,y,s,tm,ph,fl,a,u){
+ try{
+  if(BY[k]){
+   let uu=u,t=u?u.t:null;
+   if(!u&&window.b46dg&&window.b46dg.k===k){uu={t:window.b46dg.t,k,at:0,dsh:0,hp:0};t=uu.t}
+   if(uu&&uu.k===k){
+    let id=null;
+    if(t===0&&!tm)id=pOf(k);
+    else if(t===1){const o=oppSk(k,'psk');if(o&&PS[o]&&PS[o].k===k)id=o}
+    if(id){const inRp=typeof rp!=='undefined'&&rp&&u&&u.age!=null&&u.age<1.8;if(draw(PS[id],x,y,s,t,ph,a,uu,inRp?nm(id):null))return}
+   }
+  }
+  // opponent's colour skins in live 1v1
+  if(u&&u.t===1&&window.b44SK){const c=oppSk(u.k===k?k:u.k,'csk');if(c&&b44SK[c]&&!unit.b46c){unit.b46c=1;g.save();g.filter=b44SK[c].f;try{return _un.apply(this,arguments)}finally{g.restore();unit.b46c=0}}}
+ }catch(e){}
+ return _un.apply(this,arguments)};
+// ---------- live 1v1: tell the other phone which skins you use ----------
+try{const _lm=lvMe;lvMe=function(){const o=_lm.apply(this,arguments);try{const ps={},cs={};Object.keys(BY).forEach(k=>{const id=pOf(k);if(id)ps[k]=id});Object.entries(P.csk||{}).forEach(([k,v])=>{if(D[k]&&window.b44SK&&b44SK[v]&&own(k))cs[k]=v});o.psk=ps;o.csk=cs}catch(e){}return o}}catch(e){}
+window.b46opp=function(pr){try{const ok=(m,f)=>{const r={};if(m&&typeof m==='object')Object.entries(m).slice(0,40).forEach(([k,v])=>{if(D[k]&&typeof v==='string'&&f(k,v))r[k]=v});return r};LV.opp.psk=ok(pr.psk,(k,v)=>PS[v]&&PS[v].k===k);LV.opp.csk=ok(pr.csk,(k,v)=>window.b44SK&&b44SK[v])}catch(e){}};
+// ---------- skin callouts ----------
+const CL={gfork:["Solid gold delivery!","¡Entrega de oro puro!"],hload:["Ho ho, heads up!","¡Jo jo, cuidado!"],nninja:["Lights out!","¡Se apagan las luces!"]};
+window.b46call=k=>{const id=pOf(k);return id&&CL[id]?CL[id][ES()?1:0]:null};
+// ---------- animated preview ----------
+function anim(cv,id){const v=PS[id],c=cv.getContext('2d');let f=0,t0=0;function tk(t){if(!cv.isConnected)return;if(t-t0>110){t0=t;c.clearRect(0,0,cv.width,cv.height);if(v.img.naturalWidth){const fr=f%16;c.drawImage(v.img,(fr&7)*112,(2+(fr>>3))*112,112,112,0,0,cv.width,cv.height)}f++}requestAnimationFrame(tk)}requestAnimationFrame(tk)}
+function animAll(){document.querySelectorAll('canvas[data-b46a]:not([data-on])').forEach(cv=>{cv.dataset.on=1;anim(cv,cv.dataset.b46a)})}
+new MutationObserver(()=>{if(document.querySelector('canvas[data-b46a]:not([data-on])'))animAll()}).observe(document.body,{childList:true,subtree:true});
+// ---------- premium row (replaces build 94's) ----------
+function btnTxt(id){const k=PS[id].k,on=pOf(k)===id,got=(P.pso||{})[id],pr=price(id);return on?(ES()?'✓ Puesto':'✓ On'):got?(ES()?'Usar':'Use'):(pr<PS[id].g?`<s style="opacity:.6">💎${PS[id].g}</s> `:'')+'💎'+pr}
+function row(k){const id=BY[k];if(!id||!own(k))return '';const v=PS[id],on=pOf(k)===id,sale=price(id)<v.g&&!(P.pso||{})[id];
+ return `<div class="b45sk" data-k="${k}" style="margin:6px 0;padding:8px;background:linear-gradient(90deg,#ffd40022,#b98aff22);border:1px solid #ffd40066;border-radius:10px;display:flex;align-items:center;gap:8px"><canvas data-b46a="${id}" width="112" height="112" style="width:60px;height:60px;background:#0003;border-radius:8px"></canvas><div style="flex:1;text-align:left"><b>✨ ${ES()?'Aspecto premium':'Premium skin'}</b>${sale?` <span style="background:#d22;color:#fff;border-radius:6px;padding:0 5px;font-size:11px">🎄 ${ES()?'OFERTA':'SALE'}</span>`:''}<div style="font-size:13px">${nm(id)}</div><div style="font-size:11px;opacity:.75">${ES()?'Arte nuevo en batalla y en la carta':'New battle art and card picture'}</div></div><button data-psk="${id}" class="${on?'b1':'b2'}" style="width:auto;margin:0;padding:6px 10px;font-size:13px">${btnTxt(id)}</button></div>`}
+window.b45row=row;
+const _ih=infoHtml;infoHtml=function(k){let h=_ih.apply(this,arguments);try{if(BY[k]){h=h.replace(/<div class="b45sk"[\s\S]*?<\/button><\/div>/,row(k))}}catch(e){}return h};
+// ---------- buying / equipping (handles every [data-psk] button) ----------
+function reveal(id){const v=PS[id],o=document.createElement('div');o.id='b29ev';o.innerHTML=`<div class="rays" style="background:repeating-conic-gradient(#ffd40033 0 8deg,transparent 8deg 20deg)"></div><div class="cd" style="background:linear-gradient(#6a4a00,#2a1a00);border-color:#ffd400"><img src="${v.card}"><b>${nm(id)}</b></div><h2 style="color:#ffe680;text-shadow:0 0 18px #ffb400,0 3px 0 #000">${ES()?'¡ASPECTO DESBLOQUEADO!':'SKIN UNLOCKED!'}</h2><p>${ES()?'Ya está puesto. Juega '+D[v.k].n+' para verlo.':'It\'s on now. Play '+D[v.k].n+' to see it.'}</p><small>${ES()?'Toca para continuar':'Tap to continue'}</small>`;document.body.appendChild(o);o.onclick=()=>o.remove();setTimeout(()=>{try{o.remove()}catch(e){}},7000);try{vib([20,40,20,40,120])}catch(e){}try{sfx('win')}catch(e){}}
+function act(id){const v=PS[id],k=v.k;P.psk=P.psk||{};P.pso=P.pso||{};
+ if(pOf(k)===id){delete P.psk[k];saveP();toast(ES()?'Aspecto normal':'Classic look')}
+ else if(P.pso[id]){P.psk[k]=id;if(P.csk)delete P.csk[k];saveP();toast('✨ '+nm(id))}
+ else{if(!own(k))return toast(ES()?'Primero consigue la carta':'Unlock the card first');const c=price(id);if((P.gem|0)<c)return toast((ES()?'Necesitas 💎':'You need 💎')+c);P.gem-=c;P.pso[id]=1;P.psk[k]=id;if(P.csk)delete P.csk[k];saveP();try{st2('psk')}catch(e){}reveal(id)}
+ try{window.b45.icons()}catch(e){}
+ document.querySelectorAll('.b45sk[data-k="'+k+'"]').forEach(b=>b.outerHTML=row(k));
+ document.querySelectorAll('.b44sk[data-k="'+k+'"] [data-sk]').forEach(x=>x.className=(!x.dataset.sk&&!pOf(k)&&!(P.csk||{})[k])||(P.csk||{})[k]===x.dataset.sk?'b1':'b2');
+ shopSec();try{updGem()}catch(e){}}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psk]');if(!b)return;e.stopPropagation();e.preventDefault();act(b.dataset.psk)},true);
+// ---------- Shop section ----------
+function shopSec(){const lb=$('lb');if(!lb||tab!=='shop')return;let d=$('b46shop');const h=`<div class="shead" style="margin-top:14px">🎨 ${ES()?'Aspectos premium':'Premium skins'}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${Object.keys(PS).map(id=>{const v=PS[id],k=v.k,got=(P.pso||{})[id],on=pOf(k)===id,ow=own(k),sale=price(id)<v.g&&!got;return `<div style="background:linear-gradient(#3a2a08,#1a1406);border:2px solid ${on?'#ffd400':'#ffd40055'};border-radius:12px;padding:6px 4px;text-align:center;position:relative">${sale?`<span style="position:absolute;top:4px;left:4px;background:#d22;color:#fff;border-radius:6px;padding:0 4px;font-size:10px">🎄 ${ES()?'OFERTA':'SALE'}</span>`:''}<canvas data-b46a="${id}" width="112" height="112" style="width:72px;height:72px"></canvas><div style="font-size:12px;font-weight:800;line-height:1.1;min-height:26px">${nm(id)}</div>${ow?`<button data-psk="${id}" class="${on?'b1':'b2'}" style="width:100%;margin:4px 0 0;padding:5px 2px;font-size:12px">${btnTxt(id)}</button>`:`<div style="font-size:11px;opacity:.7;margin-top:6px">🔒 ${ES()?'Consigue':'Unlock'} ${D[k].n}</div>`}</div>`}).join('')}</div>`;
+ if(!d){d=document.createElement('div');d.id='b46shop';lb.appendChild(d)}d.innerHTML=h}
+try{const _st=shopTab;shopTab=function(){const r=_st.apply(this,arguments);try{shopSec()}catch(e){}return r}}catch(e){}
+// ---------- gold frame on premium cards + hand ----------
+const css=document.createElement('style');css.textContent=`.b46pc{box-shadow:0 0 0 2px #ffd400,0 0 12px #ffd400aa!important;animation:b46g 1.8s ease-in-out infinite;position:relative}@keyframes b46g{50%{box-shadow:0 0 0 2px #fff3a0,0 0 18px #ffd400!important}}`;document.head.appendChild(css);
+setInterval(()=>{try{const cards=new Set(Object.values(PS).map(v=>v.card));document.querySelectorAll('#hand img,#col img,#dk img').forEach(im=>{const el=im.closest('#hand > *')||im.parentElement;if(!el||el.id==='nx')return;const on=cards.has(im.getAttribute('src'));if(el.classList.contains('b46pc')!==on)el.classList.toggle('b46pc',on)})}catch(e){}},500);
+// ---------- December sale notice (once a season) ----------
+setTimeout(()=>{try{if(isDec()&&!(P.pso||{}).hload&&own('loader')){const y=new Date().getFullYear();if(P.b46dec!==y){P.b46dec=y;saveP();toast(ES()?'🎄 Oferta: aspecto Cargador Navideño 💎80 en la Tienda':'🎄 Sale: Holiday Loader skin 💎80 in the Shop',3600)}}}catch(e){}},9000);
+try{Object.assign(b19.ES,{'🎨 Premium skins':'🎨 Aspectos premium'})}catch(e){}
+window.b46={draw,act,shopSec,price,row};
+})()}catch(e){try{fbLog("addon b46: "+(e&&e.message||e))}catch(_){}}
 </script></body></html>
