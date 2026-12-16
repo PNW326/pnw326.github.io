@@ -5405,4 +5405,51 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 try{Object.assign(b19.ES,{'🧩 Puzzle':'🧩 Rompecabezas'})}catch(e){}
 window.b44={PZS,pzStart,pzSheet,pdSheet,pdStart,SK,pzToday};
 })()}catch(e){try{fbLog("addon b44: "+(e&&e.message||e))}catch(_){}}
+try{(function(){
+// ===== Build 94: Premium drawn skins (Gold Forklift, Holiday Loader, Neon Ninja) =====
+const ES=()=>P.lang==='es';
+// atlas: 8x4 cells of 112px. rows 0-1 = back (walk 0-7, attack 8-15), rows 2-3 = front
+// m: [centerX, feetY, figureHeight] of the walk frames in a 112px cell (b = back, a = front)
+const PS={
+ gfork:{k:'forklift',n:'Gold Forklift',es:'Montacargas de Oro',g:120,H:54,b:[58.6,104,102],a:[55.6,103,98],wr:2.2},
+ hload:{k:'loader',n:'Holiday Loader',es:'Cargador Navideño',g:120,H:44,b:[56.8,106,102],a:[59.6,101,94],wr:2.4,sn:1.1},
+ nninja:{k:'ninja',n:'Neon Ninja',es:'Ninja Neón',g:120,H:40,b:[57.9,102,89],a:[57,99,81],wr:3}
+};
+const BY={};Object.entries(PS).forEach(([id,v])=>{BY[v.k]=id;v.img=new Image();v.img.decoding='async';v.img.src='img/skins/'+id+'.webp';v.card='img/skins/'+id+'_card.webp'});
+const pOf=k=>{const id=(P.psk||{})[k];return id&&PS[id]&&PS[id].k===k&&(P.pso||{})[id]?id:null};
+window.b45PS=PS;window.b45pOf=pOf;
+function draw(v,x,y,s,tm,ph,a,u){
+ const i=v.img;if(!i.complete||!i.naturalWidth)return false;
+ if(a==null)a=tm?Math.PI/2:-Math.PI/2;
+ const dn=Math.sin(a)>.25;let f;
+ if(u&&u.dsh>0)f=3;else if(u&&u.at>0)f=8+Math.min(7,(1-u.at/.45)*8|0);else f=(ph*v.wr|0)%8;
+ const m=dn?v.a:v.b,row=(dn?2:0)+(f>>3),col=f&7,sc=s/(v.sn||1),kk=v.H*sc/m[2],W=112*kk;
+ const ga=g.globalAlpha;g.save();g.translate(x,y);g.scale(sc*1.25,sc*1.25);ring(tm);g.restore();
+ if(v.k==='ninja'&&u&&u.dsh>0&&!P.lowg){g.save();g.globalAlpha=ga*.4;g.strokeStyle='#28f0ff';g.lineWidth=4*sc;g.lineCap='round';const dx=Math.cos(a),dy=Math.sin(a);g.beginPath();g.moveTo(x-dx*26*sc,y-8*sc-dy*26*sc);g.lineTo(x,y-8*sc);g.stroke();g.strokeStyle='#ff3cc8';g.lineWidth=2*sc;g.beginPath();g.moveTo(x-dx*20*sc+3,y-6*sc-dy*20*sc);g.lineTo(x+3,y-6*sc);g.stroke();g.restore()}
+ g.drawImage(i,col*112,row*112,112,112,x-m[0]*kk,y+11*sc-m[1]*kk,W,W);
+ if(v.k==='forklift'&&u&&!S.sim&&(u.ph*10|0)%3==0&&Math.random()<.2)S.fx.push({x:x+(Math.random()-.5)*12,y:y+10,l:.4,m:.4,r:5,c:'255,215,90'});
+ return true}
+const _un=unit;unit=function(k,x,y,s,tm,ph,fl,a,u){try{if(u&&u.t===0&&u.k===k&&!tm&&BY[k]){const id=pOf(k);if(id&&draw(PS[id],x,y,s,tm,ph,a,u))return}}catch(e){}return _un.apply(this,arguments)};
+// card pictures follow the chosen premium skin
+const BASE={};
+function icons(){try{if(Object.keys(ICON).length<60||!ICON.temps)return;Object.keys(BY).forEach(k=>{const id=pOf(k);if(id){if(ICON[k]!==PS[id].card){BASE[k]=ICON[k];ICON[k]=PS[id].card}}else if(BASE[k]&&ICON[k]!==BASE[k]&&Object.values(PS).some(v=>v.card===ICON[k])){ICON[k]=BASE[k]}})}catch(e){}}
+const _mk=mkIcons;mkIcons=function(){const r=_mk.apply(this,arguments);Object.keys(BASE).forEach(k=>delete BASE[k]);icons();return r};
+[1200,3000,6000].forEach(t=>setTimeout(icons,t));
+function row(k){const id0=BY[k];if(!id0||!own(k))return '';const v=PS[id0],got=(P.pso||{})[id0],on=pOf(k)===id0;
+ return `<div class="b45sk" data-k="${k}" style="margin:6px 0;padding:8px;background:linear-gradient(90deg,#ffd40022,#b98aff22);border:1px solid #ffd40066;border-radius:10px;display:flex;align-items:center;gap:8px"><img src="${v.card}" style="width:52px;height:52px;object-fit:contain"><div style="flex:1;text-align:left"><b>✨ ${ES()?'Aspecto premium':'Premium skin'}</b><div style="font-size:13px">${ES()?v.es:v.n}</div><div style="font-size:11px;opacity:.75">${ES()?'Arte nuevo en batalla y en la carta':'New battle art and card picture'}</div></div><button data-psk="${id0}" class="${on?'b1':'b2'}" style="width:auto;margin:0;padding:6px 10px;font-size:13px">${on?(ES()?'✓ Puesto':'✓ On'):got?(ES()?'Usar':'Use'):'💎'+v.g}</button></div>`}
+window.b45row=row;
+const _ih=infoHtml;infoHtml=function(k){const h=_ih.apply(this,arguments);try{if(D[k]&&BY[k]&&own(k)){const r=row(k);const i=h.lastIndexOf('<div class="b44sk"');return i>=0?h.slice(0,i)+r+h.slice(i):h+r}}catch(e){}return h};
+function refresh(k){try{const b=document.querySelector('.b45sk[data-k="'+k+'"]');if(b)b.outerHTML=row(k)}catch(e){}icons()}
+// premium button
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psk]');if(!b)return;e.stopPropagation();const id=b.dataset.psk,v=PS[id],k=v.k;P.psk=P.psk||{};P.pso=P.pso||{};
+ if(pOf(k)===id){delete P.psk[k];saveP();toast(ES()?'Aspecto normal':'Classic look')}
+ else if(P.pso[id]){P.psk[k]=id;if(P.csk)delete P.csk[k];saveP();toast('✨ '+(ES()?v.es:v.n))}
+ else{if((P.gem|0)<v.g)return toast((ES()?'Necesitas 💎':'You need 💎')+v.g);P.gem-=v.g;P.pso[id]=1;P.psk[k]=id;if(P.csk)delete P.csk[k];saveP();try{sfx('coin')}catch(e){}toast((ES()?'✨ ¡Desbloqueado! ':'✨ Unlocked! ')+(ES()?v.es:v.n),2600)}
+ refresh(k);try{const c=document.querySelector('.b44sk[data-k="'+k+'"]');if(c&&window.b44SK){c.querySelectorAll('[data-sk]').forEach(x=>x.className=x.dataset.sk?'b2':(pOf(k)?'b2':'b1'))}}catch(e){}},true);
+// choosing a colour skin or Classic turns the premium skin off
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sk]');if(!b)return;const box=b.closest('.b44sk');if(!box)return;const k=box.dataset.k;if(P.psk&&P.psk[k]){delete P.psk[k];setTimeout(()=>refresh(k),0)}},true);
+// one-time intro toast for players who own one of the three cards
+try{Object.assign(b19.ES,{'✨ Premium skin':'✨ Aspecto premium'})}catch(e){}
+window.b45={PS,pOf,icons};
+})()}catch(e){try{fbLog("addon b45: "+(e&&e.message||e))}catch(_){}}
 </script></body></html>
