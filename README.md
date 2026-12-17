@@ -4,7 +4,8 @@ The website for Zach's games. `index.html` reads the game list from `games.json`
 
 ## Private APK downloads
 
-The Android APKs are **not** in this repo and are never public. They stay in
+The Android APKs are **not** in this repo and are never public, except Aero Knockout
+(`downloads/AeroKnockout.apk`), which Zach made a public download in Dec 2026. They stay in
 the private game repos. The server copies them into a private folder and hands
 them out only through secret share links like:
 
