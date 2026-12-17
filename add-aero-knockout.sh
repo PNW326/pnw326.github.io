@@ -37,8 +37,11 @@ rollback(){
   tar -xzf "$BK/market.tgz" -C "$MD"
   [ -f "$BK/market-games.conf" ] && cp -a "$BK/market-games.conf" /etc/zachsapps/market-games.conf
   printf '%s\n' "$CRON" | crontab -
-  [ -f "$W/oldcommon" ] && docker cp "$W/oldcommon" "$C:/app/common.py"
-  docker restart "$C" >/dev/null; sleep 8
+  if [ -n "${REBUILT:-}" ]; then
+    docker tag "${IMG%%:*}:before-aero-knockout" "$IMG"
+    ( cd "$CWD" && $DC -p "$PROJ" $FARGS up -d --no-build "$SVC" ) >/dev/null 2>&1
+  else docker restart "$C" >/dev/null; fi
+  sleep 8
   die "Restored the backup and restarted. The site is as it was. Send Claude a screenshot of this screen."
 }
 
@@ -125,15 +128,22 @@ PY
 say "5. Stopping the 30-minute sync from overwriting this APK"
 if [ -f /etc/zachsapps/market-games.conf ]; then sed -i "/|$FILE|/d" /etc/zachsapps/market-games.conf; echo "  done (update this game from the admin page from now on)"; fi
 
-say "6. Putting the updated code into the running market"
-CP=/app/common.py
-docker exec "$C" grep -q "LegendOfZippy" "$CP" || rollback
-docker cp "$C:$CP" "$W/oldcommon" || rollback
-docker cp "$MP/common.py" "$C:$CP" || rollback
-docker exec "$C" grep -q "$FILE" "$CP" && echo "  common.py updated in the container" || rollback
-CT=$(docker exec "$C" sh -c 'find /app -name zippy.mp4 2>/dev/null | head -1')
-[ -n "$CT" ] && docker cp "$W/aero-knockout.mp4" "$C:$(dirname "$CT")/aero-knockout.mp4" && echo "  trailer copied into the container"
-docker restart "$C" >/dev/null || rollback
+say "6. Rebuilding the market with the updated code (a few minutes)"
+IMG=$(docker inspect "$C" --format '{{.Config.Image}}')
+PROJ=$(docker inspect "$C" --format '{{index .Config.Labels "com.docker.compose.project"}}')
+SVC=$(docker inspect "$C" --format '{{index .Config.Labels "com.docker.compose.service"}}')
+CWD=$(docker inspect "$C" --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}')
+CFS=$(docker inspect "$C" --format '{{index .Config.Labels "com.docker.compose.project.config_files"}}')
+[ -n "$PROJ" ] && [ -n "$SVC" ] && [ -n "$CFS" ] || { echo "  couldn't find how the market was started"; rollback; }
+DC="docker compose"; $DC version >/dev/null 2>&1 || DC="docker-compose"
+FARGS=""; IFS=',' read -ra CF <<< "$CFS"; for f in "${CF[@]}"; do FARGS="$FARGS -f $f"; done
+echo "  $IMG (service $SVC)"
+docker tag "$IMG" "${IMG%%:*}:before-aero-knockout" && echo "  old version kept as ${IMG%%:*}:before-aero-knockout"
+REBUILT=1
+( cd "$CWD" && $DC -p "$PROJ" $FARGS build "$SVC" ) > "$W/build.log" 2>&1 || { tail -15 "$W/build.log"; rollback; }
+( cd "$CWD" && $DC -p "$PROJ" $FARGS up -d "$SVC" ) > "$W/up.log" 2>&1 || { tail -15 "$W/up.log"; rollback; }
+C=$(docker ps --format '{{.Names}}' | grep -- '-market-1$' | head -1)
+docker exec "$C" grep -q "$FILE" /app/common.py && echo "  rebuilt and running with Aero Knockout" || { echo "  the rebuilt market doesn't have the new code"; rollback; }
 
 say "7. Checking the site"
 ok=0
@@ -145,9 +155,5 @@ done
 [ $ok = 1 ] || { echo "  homepage: $code; releases list has Aero Knockout: $(printf '%s' "$rel" | grep -c "$FILE")"; rollback; }
 dl=$(curl -s -o /dev/null -r 0-99 -w '%{http_code}' "https://zachsapps.org/download/$FILE")
 echo "  homepage OK, Aero Knockout listed, download check: $dl"
-say "8. Saving the updated market so it survives a restart"
-IMG=$(docker inspect "$C" --format '{{.Config.Image}}')
-docker tag "$IMG" "${IMG%%:*}:before-aero-knockout" 2>/dev/null && echo "  old version kept as ${IMG%%:*}:before-aero-knockout"
-docker commit -q "$C" "$IMG" >/dev/null && echo "  saved as $IMG"
 say "Done! Open https://zachsapps.org"
-echo "Backup kept at $BK. To undo: tar -xzf $BK/market.tgz -C $MD && docker restart $C"
+echo "Backup kept at $BK (old market image: ${IMG%%:*}:before-aero-knockout)."
