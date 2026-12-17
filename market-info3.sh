@@ -8,3 +8,6 @@ echo; echo "== Admin actions"
 grep -o -E "fetch\(['\`\"][^'\`\"]{1,60}" "$MP/web/admin.js" | sort -u | head -20
 grep -o -E "/api/[a-zA-Z0-9/_-]{1,40}" "$MP/server.py" | sort -u | head -25
 echo; echo "Screenshot everything above for Claude."
+echo; echo "== Where market-plus lists its games"
+grep -n -E "AeroArenaRoyale|allowed|GAMES|games *=" "$MP"/*.py 2>/dev/null | cut -c1-200 | head -30
+echo; echo "Screenshot everything above for Claude (scroll up for the start)."
