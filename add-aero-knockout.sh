@@ -123,6 +123,39 @@ for root,dirs,files in os.walk(os.path.join(md,'market-plus','state')):
             st=os.stat(p);open(p,'w').write(json.dumps(o,indent=2,ensure_ascii=False)+'\n');os.chown(p,st.st_uid,st.st_gid)
             print('  %s: %d added'%(p.replace(md+'/',''),n));total+=n
 if not total: sys.exit('No game lists found to update')
+# 3) deluxe.py / server.py: built-in lists that name each game (catalog check, trailer whitelist)
+import ast
+def rep(t):
+    for a,b in (('The Legend of Zippy',title),('LegendOfZippy',file[:-4]),('legend-of-zippy','aero-knockout'),('Legend of Zippy',title),('Zippy',title),('zippy','aero-knockout')): t=t.replace(a,b)
+    return t
+for name in ('deluxe.py','server.py'):
+    p=os.path.join(md,'market-plus',name)
+    if not os.path.exists(p): continue
+    src=open(p).read()
+    if file in src: continue
+    lines=src.splitlines(True);starts=[0]
+    for l in lines: starts.append(starts[-1]+len(l))
+    off=lambda ln,col: starts[ln-1]+len(lines[ln-1].encode()[:col].decode('utf-8','ignore'))
+    ins=[]
+    for n in ast.walk(ast.parse(src)):
+        if isinstance(n,ast.Dict):
+            for k,v in zip(n.keys,n.values):
+                if isinstance(k,ast.Constant) and k.value==Z:
+                    vs=ast.get_source_segment(src,v)
+                    ins.append((off(n.end_lineno,n.end_col_offset)-1,",'%s':%s"%(file,rep(vs))))
+        elif isinstance(n,(ast.Tuple,ast.List,ast.Set)):
+            for e in n.elts:
+                if isinstance(e,ast.Constant) and isinstance(e.value,str) and e.value in (Z,'zippy.mp4'):
+                    end=off(n.end_lineno,n.end_col_offset)-(0 if isinstance(n,ast.Tuple) and src[off(n.end_lineno,n.end_col_offset)-1] not in ')' else 1)
+                    ins.append((end,",'%s'"%rep(e.value)))
+    if not ins: continue
+    for pos,t in sorted(set(ins),reverse=True):
+        body=src[:pos].rstrip()
+        t=t[1:] if body.endswith(',') else t
+        src=src[:pos]+t+src[pos:]
+    compile(src,p,'exec')
+    st=os.stat(p);open(p,'w').write(src);os.chown(p,st.st_uid,st.st_gid)
+    print('  %s: %d added'%(name,len(set(ins))))
 PY
 
 say "5. Stopping the 30-minute sync from overwriting this APK"
