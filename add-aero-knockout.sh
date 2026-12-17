@@ -37,32 +37,23 @@ rollback(){
   tar -xzf "$BK/market.tgz" -C "$MD"
   [ -f "$BK/market-games.conf" ] && cp -a "$BK/market-games.conf" /etc/zachsapps/market-games.conf
   printf '%s\n' "$CRON" | crontab -
-  [ -n "${CP:-}" ] && [ -f "$W/oldcommon" ] && docker cp "$W/oldcommon" "$C:$CP"
+  [ -f "$W/oldcommon" ] && docker cp "$W/oldcommon" "$C:/app/common.py"
   docker restart "$C" >/dev/null; sleep 8
   die "Restored the backup and restarted. The site is as it was. Send Claude a screenshot of this screen."
 }
 
 say "3. Copying the APK, cover and trailer next to the other games"
-python3 -I - "$MD" "$W" "$FILE" "$NEWFILES" <<'PY' || rollback
-import os,sys,shutil
-md,w,file,log=sys.argv[1:5]
-skip=('node_modules','/.git','/payload')
-done=set()
-def put(src,dst):
-    if os.path.exists(dst): return
-    shutil.copy2(src,dst); open(log,'a').write(dst+'\n'); print('  +',dst.replace(md+'/',''))
-for root,dirs,files in os.walk(md):
-    if any(s in root for s in skip): continue
-    for f in files:
-        p=os.path.join(root,f)
-        if f=='LegendOfZippy.apk' and os.path.getsize(p)>1000000: put(os.path.join(w,file),os.path.join(root,file))
-        if f=='zippy-cover.jpg': put(os.path.join(w,'aero-knockout-cover.jpg'),os.path.join(root,'aero-knockout-cover.jpg'))
-        if f=='zippy.mp4': put(os.path.join(w,'aero-knockout.mp4'),os.path.join(root,'aero-knockout.mp4'))
-# same owner and permissions as Zippy's files
-for line in open(log).read().split():
-    ref=os.path.join(os.path.dirname(line),{'.apk':'LegendOfZippy.apk','.jpg':'zippy-cover.jpg','.mp4':'zippy.mp4'}[os.path.splitext(line)[1]])
-    st=os.stat(ref);os.chown(line,st.st_uid,st.st_gid);os.chmod(line,st.st_mode&0o777)
-PY
+ZAPK=$(ls "$MP"/state/apks/*.apk 2>/dev/null | head -1); [ -n "$ZAPK" ] || rollback
+cp "$W/$FILE" "$MP/state/apks/$SHA.apk" && echo "$MP/state/apks/$SHA.apk" >> "$NEWFILES"
+chown --reference="$ZAPK" "$MP/state/apks/$SHA.apk"; chmod --reference="$ZAPK" "$MP/state/apks/$SHA.apk"
+echo "  + market-plus/state/apks/$SHA.apk"
+ZC=$(find "$MD/site" -name zippy-cover.jpg 2>/dev/null | head -1)
+if [ -n "$ZC" ] && [ ! -f "$(dirname "$ZC")/aero-knockout-cover.jpg" ]; then
+  cp "$W/aero-knockout-cover.jpg" "$(dirname "$ZC")/" && echo "$(dirname "$ZC")/aero-knockout-cover.jpg" >> "$NEWFILES"
+  chown --reference="$ZC" "$(dirname "$ZC")/aero-knockout-cover.jpg"; echo "  + cover"; fi
+ZT=$(find "$MP/web" -name zippy.mp4 2>/dev/null | head -1)
+if [ -n "$ZT" ] && [ ! -f "$(dirname "$ZT")/aero-knockout.mp4" ]; then
+  cp "$W/aero-knockout.mp4" "$(dirname "$ZT")/" && echo "$(dirname "$ZT")/aero-knockout.mp4" >> "$NEWFILES"; echo "  + trailer"; fi
 
 say "4. Adding Aero Knockout to the market's game lists"
 python3 -I - "$MD" "$FILE" "$TITLE" "$SHA" "$SIZE" "$PKG" "$VCODE" "$VNAME" "$SIGNER" "$DESC" <<'PY' || rollback
@@ -115,8 +106,7 @@ def walk(o,path=''):
         for v in o: n+=walk(v,path)
     return n
 total=0
-for root,dirs,files in os.walk(md):
-    if any(x in root for x in ('node_modules','/.git','/payload')): continue
+for root,dirs,files in os.walk(os.path.join(md,'market-plus','state')):
     for f in files:
         if not f.endswith('.json'): continue
         p=os.path.join(root,f)
@@ -135,14 +125,14 @@ PY
 say "5. Stopping the 30-minute sync from overwriting this APK"
 if [ -f /etc/zachsapps/market-games.conf ]; then sed -i "/|$FILE|/d" /etc/zachsapps/market-games.conf; echo "  done (update this game from the admin page from now on)"; fi
 
-say "6. Making sure the running market sees the new code"
-CP=""
-for c in $(docker exec "$C" sh -c 'find / -xdev -name common.py -path "*market*" 2>/dev/null' | head -5); do
-  if docker exec "$C" grep -q "LegendOfZippy" "$c" 2>/dev/null; then CP=$c; break; fi
-done
-if [ -n "$CP" ] && ! docker exec "$C" grep -q "$FILE" "$CP"; then
-  docker cp "$C:$CP" "$W/oldcommon" && docker cp "$MP/common.py" "$C:$CP" && echo "  copied common.py into the container ($CP)"
-else echo "  the container already uses the updated file"; fi
+say "6. Putting the updated code into the running market"
+CP=/app/common.py
+docker exec "$C" grep -q "LegendOfZippy" "$CP" || rollback
+docker cp "$C:$CP" "$W/oldcommon" || rollback
+docker cp "$MP/common.py" "$C:$CP" || rollback
+docker exec "$C" grep -q "$FILE" "$CP" && echo "  common.py updated in the container" || rollback
+CT=$(docker exec "$C" sh -c 'find /app -name zippy.mp4 2>/dev/null | head -1')
+[ -n "$CT" ] && docker cp "$W/aero-knockout.mp4" "$C:$(dirname "$CT")/aero-knockout.mp4" && echo "  trailer copied into the container"
 docker restart "$C" >/dev/null || rollback
 
 say "7. Checking the site"
@@ -155,5 +145,9 @@ done
 [ $ok = 1 ] || { echo "  homepage: $code; releases list has Aero Knockout: $(printf '%s' "$rel" | grep -c "$FILE")"; rollback; }
 dl=$(curl -s -o /dev/null -r 0-99 -w '%{http_code}' "https://zachsapps.org/download/$FILE")
 echo "  homepage OK, Aero Knockout listed, download check: $dl"
+say "8. Saving the updated market so it survives a restart"
+IMG=$(docker inspect "$C" --format '{{.Config.Image}}')
+docker tag "$IMG" "${IMG%%:*}:before-aero-knockout" 2>/dev/null && echo "  old version kept as ${IMG%%:*}:before-aero-knockout"
+docker commit -q "$C" "$IMG" >/dev/null && echo "  saved as $IMG"
 say "Done! Open https://zachsapps.org"
 echo "Backup kept at $BK. To undo: tar -xzf $BK/market.tgz -C $MD && docker restart $C"
