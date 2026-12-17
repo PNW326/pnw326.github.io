@@ -57,11 +57,22 @@
   },
   {
     "id": "ac-ko",
-    "title": "AC KO",
+    "title": "Aero Knockout",
     "category": "Action",
     "emoji": "🥊",
-    "blurb": "Retro-style arcade boxing with your real coworkers: photo fighters, a live arena crowd, real boxing sounds, ref counts and an announcer.",
-    "private": true
+    "blurb": "Retro arcade boxing with the whole Aero crew: painted and photo fighters, prison yard and parking lot rings, a live crowd, and online 1 vs 1.",
+    "private": true,
+    "cover": "img/aero-knockout/cover.webp",
+    "shots": [
+      "img/aero-knockout/shot1.webp",
+      "img/aero-knockout/shot2.webp",
+      "img/aero-knockout/shot3.webp",
+      "img/aero-knockout/shot4.webp",
+      "img/aero-knockout/shot5.webp",
+      "img/aero-knockout/shot6.webp",
+      "img/aero-knockout/shot7.webp",
+      "img/aero-knockout/shot8.webp"
+    ]
   },
   {
     "id": "aero-fighter-x",

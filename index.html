@@ -31,6 +31,11 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
   .game{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
   .art{height:110px;display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(135deg,#1c2350,#3a1a5c)}
+  .art.cover{height:auto;aspect-ratio:1024/500;background-size:cover;background-position:center}
+  .shots{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+  .shots img{height:150px;width:auto;border-radius:8px;border:1px solid var(--line);scroll-snap-align:start;cursor:zoom-in;flex:0 0 auto}
+  .lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+  .lb img{max-width:100%;max-height:100%;border-radius:10px}
   .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
   .cat{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
   .game h3{margin:0;font-size:17px}
@@ -93,7 +98,7 @@
   </section>
 </main>
 
-<footer>&copy; Zach &middot; ZachsApps.org &middot; <a href="privacy/aero-controls-knockout.html" style="color:inherit">Aero Controls Knockout privacy policy</a> &middot; <a href="privacy/ac-ko.html" style="color:inherit">AC KO privacy policy</a></footer>
+<footer>&copy; Zach &middot; ZachsApps.org &middot; <a href="privacy/aero-controls-knockout.html" style="color:inherit">Aero Controls Knockout privacy policy</a> &middot; <a href="privacy/ac-ko.html" style="color:inherit">Aero Knockout privacy policy</a></footer>
 
 <script>
 (function(){
@@ -122,11 +127,13 @@
       if(term&&hay.indexOf(term)<0)return;
       n++;
       var card=el('div','game');
-      card.appendChild(el('div','art',g.emoji||'🎮'));
+      if(g.cover){var cv=el('div','art cover');cv.style.backgroundImage='url("'+g.cover+'")';cv.setAttribute('role','img');cv.setAttribute('aria-label',g.title);card.appendChild(cv)}
+      else card.appendChild(el('div','art',g.emoji||'🎮'));
       var body=el('div','body');
       body.appendChild(el('div','cat',g.category));
       body.appendChild(el('h3',null,g.title));
       body.appendChild(el('p',null,g.blurb));
+      if(g.shots&&g.shots.length){var st=el('div','shots');g.shots.forEach(function(u,i){var im=el('img');im.src=u;im.loading='lazy';im.alt=g.title+' screenshot '+(i+1);im.onclick=function(){openShot(u)};st.appendChild(im)});body.appendChild(st)}
       var btns=el('div','btns'),any=false;
       if(g.play){var a=el('a','btn primary','Play online');a.href=g.play;a.target='_blank';a.rel='noopener';btns.appendChild(a);any=true}
       if(g.apk){var d=el('a','btn','Download APK');d.href=g.apk;d.setAttribute('download','');btns.appendChild(d);any=true}
@@ -138,6 +145,8 @@
     });
     none.hidden=n>0;
   }
+
+  function openShot(u){var b=el('div','lb'),im=el('img');im.src=u;im.alt='';b.appendChild(im);b.onclick=function(){b.remove()};document.body.appendChild(b)}
 
   // Private share link: ?get=<secret token>. The server only answers for valid tokens.
   function showShare(){
