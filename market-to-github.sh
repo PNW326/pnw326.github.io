@@ -18,10 +18,14 @@ rsync -a --exclude '.git' --exclude 'node_modules' --exclude 'private-apks' --ex
   --exclude 'state' --exclude '.env' --exclude '*.env' --exclude '*.pem' --exclude '*.key' --exclude 'caddy_data' --exclude 'caddy_config' \
   --exclude '*.mp3' --exclude '*.mp4' --exclude '*.backup*' --exclude '*-backup*' --exclude '*.before-*' --exclude '*.jks' \
   --max-size=5m "$MD/" "$W/m/" || die "Copy failed."
-if grep -rIl -E "github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN (RSA|OPENSSH|EC) PRIVATE" "$W/m" >/dev/null 2>&1; then
-  grep -rIl -E "github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN (RSA|OPENSSH|EC) PRIVATE" "$W/m"; die "Those files look like they hold a key. Nothing was uploaded; send Claude a screenshot."
+PAT='github_pat_|ghp_[A-Za-z0-9]{20}|gho_[A-Za-z0-9]{20}|BEGIN (RSA|OPENSSH|EC) PRIVATE'
+SKIPPED=$(grep -rIl -E "$PAT" "$W/m" 2>/dev/null)
+if [ -n "$SKIPPED" ]; then
+  printf '\n\033[1;33mLeft out (they hold a key; the key never leaves the server):\033[0m\n'
+  for f in $SKIPPED; do echo "  ${f#$W/m/}"; rm -f "$f"; done
 fi
+grep -rIl -E "$PAT" "$W/m" >/dev/null 2>&1 && die "A key is still in the copy. Nothing was uploaded."
 cd "$W/m" && git init -q -b main && git add -A && git -c user.name="ZachsApps droplet" -c user.email="droplet@zachsapps.org" commit -qm "Market code from the droplet ($(date +%F))"
 git push -q "https://x-access-token:$KEY@github.com/$REPO.git" main 2>&1 | sed "s/$KEY/***/g" || die "Push failed."
-echo; echo "Done: $(git ls-files | wc -l) files uploaded to $REPO (code only)."
+echo; echo "Done: $(git ls-files | wc -l) files uploaded to $REPO (code only)."; [ -n "$SKIPPED" ] && echo "Skipped files with keys: $(echo $SKIPPED | wc -w)"
 cd /; rm -rf "$W"; unset KEY
