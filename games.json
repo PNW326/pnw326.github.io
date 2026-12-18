@@ -187,7 +187,9 @@
     "title": "Jammin' with Dan",
     "category": "Apps",
     "emoji": "🎸",
-    "blurb": "Touch guitar tutorial with Dan."
+    "blurb": "Touch guitar tutorial with Dan. Now on Android.",
+    "play": "https://claude.ai/artifact/48PzuSQkWQWPdEoGXrhMsR",
+    "private": true
   },
   {
     "id": "aero-controls-awb",
