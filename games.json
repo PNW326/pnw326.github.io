@@ -150,7 +150,9 @@
     "title": "Hit or Miss",
     "category": "Strategy",
     "emoji": "💣",
-    "blurb": "Artillery tank duels. Aim, fire, adjust."
+    "blurb": "Artillery tank duels. Aim, fire, adjust. Now on Android.",
+    "play": "https://claude.ai/artifact/AkSv9UKAHosBXhFCgCXUBK",
+    "private": true
   },
   {
     "id": "hold-em-with-zach",
