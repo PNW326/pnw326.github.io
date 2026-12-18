@@ -43,8 +43,9 @@
     "title": "Golf with Mark",
     "category": "Sports",
     "emoji": "⛳",
-    "blurb": "Hit the links with Mark, Scot and T.J.",
-    "play": "https://claude.ai/artifact/PqtZwpKB4trAzvsSZSUeSP"
+    "blurb": "Real photo courses, first-person putting on real grass, and Mark, Scot, T.J. and Golden Mark. Now on Android.",
+    "play": "https://claude.ai/artifact/PqtZwpKB4trAzvsSZSUeSP",
+    "private": true
   },
   {
     "id": "aero-controls-knockout",
