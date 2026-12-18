@@ -25,6 +25,7 @@ if [ -n "$SKIPPED" ]; then
   for f in $SKIPPED; do echo "  ${f#$W/m/}"; rm -f "$f"; done
 fi
 grep -rIl -E "$PAT" "$W/m" >/dev/null 2>&1 && die "A key is still in the copy. Nothing was uploaded."
+chown -R "$(id -u):$(id -g)" "$W/m"; export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="*"
 cd "$W/m" && git init -q -b main && git add -A && git -c user.name="ZachsApps droplet" -c user.email="droplet@zachsapps.org" commit -qm "Market code from the droplet ($(date +%F))"
 git push -q "https://x-access-token:$KEY@github.com/$REPO.git" main 2>&1 | sed "s/$KEY/***/g" || die "Push failed."
 echo; echo "Done: $(git ls-files | wc -l) files uploaded to $REPO (code only)."; [ -n "$SKIPPED" ] && echo "Skipped files with keys: $(echo $SKIPPED | wc -w)"
