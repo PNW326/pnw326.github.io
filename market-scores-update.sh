@@ -7,7 +7,7 @@
 # Run as root:  bash market-scores-update.sh
 set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; MP="$MD/market-plus"
-REPO=PNW326/zachs-market; COMMIT=5fcdbf84231f31b479f595fcd0bad7a31622ab7c
+REPO=PNW326/zachs-market; COMMIT=7231866cf9fa241760a0d04fc293d4ce7b520208
 FILES="market-plus/scores.py market-plus/server.py market-plus/Dockerfile"
 OLDF="market-plus/server.py market-plus/Dockerfile"; HADS=0; [ -f "$MD/market-plus/scores.py" ] && { OLDF="$OLDF market-plus/scores.py"; HADS=1; }
 say(){ printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
