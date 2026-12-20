@@ -9,7 +9,7 @@
 # Run as root:  bash market-round2-update.sh
 set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; MP="$MD/market-plus"
-REPO=PNW326/zachs-market; COMMIT=d47ccfef81292ecfd52099f366512d4bf06fd9f5
+REPO=PNW326/zachs-market; COMMIT=b7376af7e224c8c37bd8cc358cc9184b9d659fcc
 FILES="market-plus/pages.py market-plus/server.py market-plus/scores.py market-plus/extras.py market-plus/content-update.py market-plus/notes-update.py market-plus/Dockerfile market-plus/web/arcade/index.html market-plus/web/arcade/main.css market-plus/web/arcade/arcade.js market-plus/web/arcade/admin.js market-plus/web/arcade/admin.html"
 DIRS=""
 OLDF=""; for f in $FILES; do [ -e "$MD/$f" ] && OLDF="$OLDF $f"; done
