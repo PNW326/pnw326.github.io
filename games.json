@@ -136,7 +136,8 @@
     "title": "Forklift Shift",
     "category": "Arcade",
     "emoji": "🚜",
-    "blurb": "Run a forklift around a 3D warehouse.",
+    "blurb": "Drive a forklift through 24 career shifts at three sites: the main warehouse, a cold store and a lumber yard. Your crew talks back, asks favors and remembers how you drive.",
+    "play": "https://claude.ai/artifact/L8qoSHyawxhc4ueDqpo4uU",
     "apk": "https://zachsapps.org/download/ForkliftShift.apk"
   },
   {
