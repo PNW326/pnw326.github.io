@@ -1,11 +1,11 @@
 #!/bin/bash
-# Puget Sound Derby on ZachsApps.org: swaps in the new 29 s trailer (new title clip, Free Drive, first-person Bumper Boats).
+# Puget Sound Derby on ZachsApps.org: swaps in the new 28 s trailer (new title clip, first-person fishing, Free Drive, first-person Bumper Boats).
 # Changes only this game's trailer. Screenshots, blurb and every other game stay as they are. No rebuild, the site stays up.
 # Uses the saved read-only key, so there is nothing to paste. Backs up the page settings first; the dashboard's Restore can also undo it.
 set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; ST="$MD/market-plus/state"
-REPO=PNW326/zachs-market; COMMIT=e84aea0378ac6b1aa0719f32fc56da4128ed922e
-GID=puget-sound-derby; SHA=d7e9c046b72af68d4a11470e5d0e5b47ef345f67dd4d4f4fba3b99aeb2b91764
+REPO=PNW326/zachs-market; COMMIT=c3d489ee2412fb01c923684481abeb7e4348ced4
+GID=puget-sound-derby; SHA=203a71cae1931f8322debcce90d0bfe2b25cf5d61eb5a507878300694f6a9713
 say(){ printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 die(){ printf '\n\033[1;31m%s\033[0m\n' "$*"; exit 1; }
 [ "$(id -u)" = 0 ] || die "Run as root."
