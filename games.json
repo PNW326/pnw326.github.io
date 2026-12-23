@@ -105,7 +105,9 @@
     "title": "Aero Karts",
     "category": "Action",
     "emoji": "🏎️",
-    "blurb": "Comic-book 3D kart racing, Mario Kart style."
+    "blurb": "Comic-book kart racing with the Aero crew. Drift for turbos, grab items, race Grand Prix cups, Time Trial medals and Battle modes on 11 courses. Works with a Bluetooth controller.",
+    "play": "https://claude.ai/artifact/XBZeaucDPDfrsaxcGYeYda",
+    "apk": "https://zachsapps.org/download/AeroKarts.apk"
   },
   {
     "id": "chop-champ",
