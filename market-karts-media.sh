@@ -1,12 +1,12 @@
 #!/bin/bash
-# Aero Karts on ZachsApps.org: adds its 6 screenshots and gameplay trailer.
+# Aero Karts on ZachsApps.org: adds or refreshes its screenshots and gameplay trailer.
 # Run market-add-aero-karts.sh first (it adds the game and its auto-sync line).
 # Keeps the blurb. Changes no other game. No rebuild, the site stays up.
 # Uses the saved read-only key, so there is nothing to paste.
 # Backs up the page settings and the auto-sync list first; the dashboard's Restore can also undo the media.
 set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; ST="$MD/market-plus/state"
-REPO=PNW326/zachs-market; COMMIT=c28740779a3e8a72fd6f2db88f4e7cbd1d509d63
+REPO=PNW326/zachs-market; COMMIT=9efac419d9fb6c13bcb156dc0b742e9b321cb94a
 GID=aero-karts; GAME=AeroKarts.apk
 LINE="PNW326/aero-controls-knockout|AeroKarts.apk|AeroKarts.apk"
 CONF=/etc/zachsapps/autosync.conf; BIN=/usr/local/bin/zachsapps-autosync; LOG=/var/log/zachsapps-autosync.log
