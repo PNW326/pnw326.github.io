@@ -1,11 +1,11 @@
 #!/bin/bash
-# Puget Sound Derby on ZachsApps.org: swaps in the new 36 s trailer with the cinematic opener, plus the American Lake and water skiing screenshots and blurb.
+# Puget Sound Derby on ZachsApps.org: swaps in the new 42 s trailer with the cinematic opener and all-new gameplay, plus the American Lake and water skiing screenshots and blurb.
 # Changes only this game's trailer, screenshots and blurb. Every other game stays as it is. No rebuild, the site stays up.
 # Uses the saved read-only key, so there is nothing to paste. Backs up the page settings first; the dashboard's Restore can also undo it.
 set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; ST="$MD/market-plus/state"
-REPO=PNW326/zachs-market; COMMIT=eb00b556cdce46202d66577d1f755b2718b09631
-GID=puget-sound-derby; SHA=6928d594fa3d1d8d65a406d12dba5f220d5da1d5b565c97a4776ac531fa9cb33
+REPO=PNW326/zachs-market; COMMIT=596110260a6ef79488ef4772eb539d696c0ae0c2
+GID=puget-sound-derby; SHA=e95f486abd3e9e98ab5ececa13a1d18e3266083c092fc5aa64d45c81603fd9db
 BLURB="Salmon on Puget Sound, bass and trout on American Lake. Fish, drive the boat, race the crew, water ski and go tubing, all around Tacoma."
 say(){ printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 die(){ printf '\n\033[1;31m%s\033[0m\n' "$*"; exit 1; }
