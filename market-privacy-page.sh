@@ -75,7 +75,7 @@ def privacy(h, ident):
     body = ('<main><h1>%s Privacy Policy</h1><p class="note">Last updated: December 23, 2026</p>'
             '<p class="desc">%s does not collect, store or share any personal information.</p>'
             '<ul><li>No account or sign-in.</li><li>No ads and no analytics.</li><li>No purchases.</li>'
-            '<li>The Android app works offline and sends nothing over the internet.</li></ul>'
+            '<li>The Google Play version works offline and sends nothing over the internet.</li><li>The version from ZachsApps.org checks this site for newer builds when it starts. It sends no personal information.</li></ul>'
             '<p>Your settings, records, coins and saved courses are kept on your device. If you have Android backup turned on, '
             'your phone may include them in your own backup. Clearing the app’s storage or uninstalling the app removes them from the device.</p>'
             '<p>Race photos you choose to save go to your device’s Pictures folder and nowhere else.</p>'
