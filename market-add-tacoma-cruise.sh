@@ -18,7 +18,6 @@ W=$(mktemp -d); TS=$(date +%Y%m%d%H%M%S); BK=/root/tacoma-cruise-backup-$TS
 
 if docker exec "$C" python3 -c 'import sys;sys.path.insert(0,"/app");from common import load;sys.exit(0 if "TacomaCruise.apk" in load() else 1)' 2>/dev/null; then
   say "Tacoma Cruise is already on the market"; ADDED=0
-  if [ -x "$BIN" ]; then echo "  getting the newest build first (a minute or two)..."; $BIN 2>&1 | tee -a "$LOG" | grep -i "FoundingFathers" | sed 's/^/  /'; fi
 else
   say "1. Getting Tacoma Cruise (86 MB)"
   curl -fsSL -o "$W/$FILE" "$RAW/downloads/TacomaCruise.apk" || die "Couldn't download the game. Nothing was changed."
