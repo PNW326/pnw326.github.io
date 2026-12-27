@@ -7,8 +7,8 @@
 set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; ST="$MD/market-plus/state"
 RAW=https://raw.githubusercontent.com/PNW326/pnw326.github.io/85a16ed553bec75ad749bed19dba22da6e9215ee
-REPO=PNW326/aero-controls-knockout; ASSET=953554995
-FILE=FoundingFathers.apk; SIZE=62670276; SHA=ba99f7bc0d9c6fa80cdfb752297e0b1389598970ba107f3202bd1d75285c18b4
+REPO=PNW326/aero-controls-knockout; ASSET=953953539
+FILE=FoundingFathers.apk; SIZE=62702433; SHA=51fa6a6fe5197db9e9a423d218203c2f027b12c4b1383cd79489c6717c907127
 LINE="PNW326/aero-controls-knockout|FoundingFathers.apk|FoundingFathers.apk"
 CONF=/etc/zachsapps/autosync.conf; BIN=/usr/local/bin/zachsapps-autosync; LOG=/var/log/zachsapps-autosync.log
 say(){ printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
@@ -20,6 +20,7 @@ W=$(mktemp -d); TS=$(date +%Y%m%d%H%M%S); BK=/root/founding-fathers-backup-$TS
 
 if docker exec "$C" python3 -c 'import sys;sys.path.insert(0,"/app");from common import load;sys.exit(0 if "FoundingFathers.apk" in load() else 1)' 2>/dev/null; then
   say "Founding Fathers is already on the market"; ADDED=0
+  if [ -x "$BIN" ]; then echo "  getting the newest build first (a minute or two)..."; $BIN 2>&1 | tee -a "$LOG" | grep -i "FoundingFathers" | sed 's/^/  /'; fi
 else
   say "1. Getting Founding Fathers (63 MB)"
   KEY=$(cat /etc/zachsapps/github-read.key 2>/dev/null) || die "No saved GitHub key found. Nothing was changed."
@@ -65,7 +66,7 @@ else
 fi
 
 say "5. Putting the trailer and screenshots on its page"
-MREPO=PNW326/zachs-market; MCOMMIT=96b6397701d1a65478be64f56ce637e80cf55f97; GID=founding-fathers
+MREPO=PNW326/zachs-market; MCOMMIT=a8bacc92f5ec7ad2f1ad3ac200fdd853a88a8900; GID=founding-fathers
 TSHA=60cca490e965ad21eebf7438dda41c49ef39688f9547b22737fcdc23c26e6c3b; MEDIA=no
 KEY=$(cat /etc/zachsapps/github-read.key 2>/dev/null)
 if curl -fsSL -H "Authorization: Bearer $KEY" -o "$W/code.tgz" "https://api.github.com/repos/$MREPO/tarball/$MCOMMIT" && mkdir -p "$W/src" && tar -xzf "$W/code.tgz" -C "$W/src" --strip-components=1 \
