@@ -98,6 +98,8 @@ const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPrefer
 const scene=new THREE.Scene();
 const FOG=new THREE.Color(0x8fb9dc);
 const baseFov=62,camera=new THREE.PerspectiveCamera(baseFov,1,0.5,12000);
+/* iPhones close a page that uses too much memory. There, large signs, car pictures and photo boards go to the graphics chip at half size; the ground, streets, houses and buildings stay sharp */
+if(IOS)try{const G=renderer.getContext(),t0=G.texImage2D.bind(G),box=document.createElement('canvas'),bx=box.getContext('2d');G.texImage2D=function(...q){const m=q[q.length-1];if(q.length===6&&q[1]===0&&m&&(m instanceof HTMLImageElement||m instanceof HTMLCanvasElement)&&Math.max(m.width,m.height)>=600&&Math.max(m.width,m.height)<1900&&!/tacoma|masks|houses|bldg|broof|sky|asphalt/.test(m.src||'')){box.width=Math.max(1,m.width>>1);box.height=Math.max(1,m.height>>1);bx.drawImage(m,0,0,box.width,box.height);q[5]=box;const r=t0(...q);box.width=box.height=1;return r}return t0(...q)}}catch(e){}
 function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.6,1.25,.9][st.lv||0])*(window.RSCALE||1));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 const hemi=new THREE.HemisphereLight(0xdfefff,0x56604a,0.95);scene.add(hemi);
@@ -109,7 +111,7 @@ THREE.ShaderChunk.shadowmap_pars_fragment=THREE.ShaderChunk.shadowmap_pars_fragm
  SR(-1.,wy3.x)SR(0.,wy3.y)SR(1.,wy3.z)
 `);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.shadowMap.autoUpdate=false;
-const SHD=72,sunDir=sun.position.clone().normalize();scene.add(sun.target);sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-SHD,right:SHD,top:SHD,bottom:-SHD,near:20,far:520});sun.shadow.bias=-.0007;sun.shadow.normalBias=.05;
+const SHD=72,sunDir=sun.position.clone().normalize();scene.add(sun.target);sun.shadow.mapSize.set(IOS?1024:2048,IOS?1024:2048);Object.assign(sun.shadow.camera,{left:-SHD,right:SHD,top:SHD,bottom:-SHD,near:20,far:520});sun.shadow.bias=-.0007;sun.shadow.normalBias=.05;
 const shX=new THREE.Vector3(0,1,0).cross(sunDir).normalize(),shY=sunDir.clone().cross(shX);let shAt=null,shOn=null;
 function updateSun(force){const on=st.lv<2&&env.sun>.3;if(!sun.castShadow)sun.castShadow=true;/* never switched off: that rebuilds every shader in the city at once and locks a phone up for many seconds. To drop shadows the shadow box is parked far away, and nothing falls inside it */
  if(on!==shOn){shOn=on;shAt=null;if(!on){sun.target.position.set(9e4,0,9e4);sun.position.copy(sun.target.position).addScaledVector(sunDir,260);sun.updateMatrixWorld();sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true}}shared.shK.value=on?1:0;if(!on)return;

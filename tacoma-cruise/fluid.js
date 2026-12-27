@@ -4,7 +4,7 @@ const FL=window.FL={at:false,ready:false,sharp:false,k2:0,safe:false,t0:0,seen:n
  pic(im,t){this.pics++;const go=()=>{t.image=im;t.needsUpdate=true;this.pics--;if(!playing)renderer.initTexture&&renderer.initTexture(t)};(im.decode?im.decode():new Promise((a,b)=>{im.onload=a;im.onerror=b})).then(go,()=>this.pics--)}};
 (()=>{const RUN='tacomaRun',get=()=>{try{return localStorage.getItem(RUN)}catch(e){return null}},put=v=>{try{localStorage.setItem(RUN,v)}catch(e){}};
  // "go" still there means the last start never reached ten good seconds
- if(get()==='go'||window.TacomaApp&&TacomaApp.light&&TacomaApp.light()){FL.safe=true;st.q='auto';st.view=3;st.lv=Math.max(st.lv|0,2);st.slow=true;delete st.cap;st.smooth=0;put('')}
+ if(get()==='go'||IOS&&get()==='ok'||window.TacomaApp&&TacomaApp.light&&TacomaApp.light()){FL.safe=true;st.q='auto';st.view=3;st.lv=Math.max(st.lv|0,2);st.slow=true;delete st.cap;st.smooth=0;put('')}
  // versions 4.4 and 4.5 held phones on the light setting; the freeze was never about that, so let Auto choose again
  if(st.cap!=null){delete st.cap;delete st.fell;delete st.proved;if(st.q==='auto'){st.lv=Math.min(st.lv|0,1);st.slow=false}}
  EXT.loaded.push(()=>[HS.cn,HS.cf].forEach(M=>M.forEach((l,k)=>{if(l.some(o=>!(o.w>0&&o.d>0)))M.set(k,l.filter(o=>o.w>0&&o.d>0))})));
@@ -56,6 +56,8 @@ const FL=window.FL={at:false,ready:false,sharp:false,k2:0,safe:false,t0:0,seen:n
   if(playing&&n-cT>2000){cT=n;crumb('driving · '+(stName||'off road')+' · '+(car.x|0)+','+(car.z|0)+' · level '+st.lv+' view '+st.view+' car '+st.car+' '+st.env+' · '+gpu.slice(0,40))}};requestAnimationFrame(watch);
  const dm=drawMenu;drawMenu=function(){dm();const Z=$('settings');if(!Z)return;const L=LOG(),d=el('div','item','<span><b>Pause log</b><br><small></small></span>');d.style.gridColumn='1/-1';const er=(()=>{try{return localStorage.getItem('tacomaErr')||''}catch(e){return''}})();d.querySelector('small').textContent=(er?'⚠ '+er+'  ·  ':'')+(L.length?L.slice(-6).map(q=>(q[0]/1000).toFixed(1)+'s '+q[1]+' L'+q[2]+' v'+q[3]+' '+q[4]+' s'+q[5]+' t'+q[6]).join('  |  ')+'  ·  '+gpu.slice(0,48):'No pauses recorded. '+gpu.slice(0,48));Z.appendChild(d)};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&performance.now()-last<1500&&get()==='go')put('')});
+ // iPhone: leaving the game always clears the note. If it is still there next time, the phone ran out of room and shut the game, so the next start is a lighter one
+ if(IOS){document.addEventListener('visibilitychange',()=>{if(document.hidden)put('');else if(playing&&good>=10)put('ok')});addEventListener('pagehide',()=>put(''));const t0=$('toTitle').onclick;$('toTitle').onclick=e=>{put('');t0(e)}}
  renderer.domElement.addEventListener('webglcontextlost',()=>{st.smooth=0;try{save()}catch(e){}});
 })();
 
