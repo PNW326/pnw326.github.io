@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Tacoma Cruise</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tacoma Cruise"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#07150f">
+<script>/* ?car=suv starts a brand new player in the SUV */try{if(/[?&]car=suv/.test(location.search)&&!localStorage.getItem('tacomaCruise1'))localStorage.setItem('tacomaCruise1',JSON.stringify({car:7}))}catch(e){}</script>
+
+<meta name="claude:search" content="Tacoma Cruise is a 3D driving game set on real satellite photos of Tacoma, Washington. You drive a green sedan in first or third person, hunt for landmarks like the Narrows Bridge and the Tacoma Dome, run timed deliveries and passenger rides, race checkpoint courses, and buy paint and wheels in a garage. Open-world city driving game with traffic, day, sunset, night and rain, a mini-map and touch controls.">
+<style>
+:root{--sign:#0b6b3a;--rec:#6b4423;--ink:#f4f1e8;--glass:rgba(14,18,22,.72);--amber:#ffc531;--k:1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1116;color:var(--ink);font:15px/1.3 "Helvetica Neue",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;z-index:5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+input{font:inherit}
+.pill{background:var(--glass);border-radius:10px;padding:6px 10px;backdrop-filter:blur(4px)}
+#speed{left:10px;top:10px;font-variant-numeric:tabular-nums}
+#speed b{font-size:26px}
+#stat{left:10px;top:58px;font-size:13px}
+#mini{right:10px;top:10px;width:118px;height:118px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 2px 8px #0008}
+#tools{right:10px;top:136px;display:flex;gap:5px}
+#tools button{width:calc(34px*var(--k));height:calc(34px*var(--k));border-radius:8px;background:var(--glass);font-size:16px;padding:0}
+#sign{left:50%;top:10px;transform:translateX(-50%);background:var(--sign);border:2px solid var(--ink);border-radius:8px;padding:5px 12px 6px;text-align:center;max-width:52vw;box-shadow:0 2px 8px #0008;display:none}
+#sign .t{font-weight:700;font-size:14px;letter-spacing:.02em}
+#sign .s{font-size:12px;opacity:.95;font-variant-numeric:tabular-nums}
+#arrow{display:inline-block;font-size:18px;transition:transform .1s linear;margin-right:6px}
+#card{left:50%;top:8px;transform:translateX(-50%);width:min(440px,56vw);grid-template-columns:118px 1fr;align-items:center;background:var(--rec);border:2px solid var(--ink);border-radius:10px;box-shadow:0 4px 14px #000a;display:none;padding:0;overflow:hidden}
+#card img{display:block;width:100%;height:100%;min-height:66px;object-fit:cover;background:#3a2a1a}#card div{padding:5px 10px 6px}
+#card h3{margin:0 0 1px;font-size:15px}#card p{margin:0;font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#card small{opacity:.8;letter-spacing:.08em;font-size:10px}
+#steer{left:12px;bottom:14px;width:calc(190px*var(--k));height:calc(92px*var(--k));border-radius:60px;background:var(--glass);border:2px solid #fff3}
+#knob{position:absolute;left:50%;top:50%;width:calc(70px*var(--k));height:calc(70px*var(--k));margin:calc(-35px*var(--k));border-radius:50%;background:#e9e6dc;box-shadow:0 2px 6px #0009;display:grid;place-items:center;color:#222;font-size:22px}
+#pedals{right:12px;bottom:14px;display:flex;gap:10px;align-items:flex-end}
+.ped{width:calc(70px*var(--k));border-radius:12px;background:var(--glass);border:2px solid #fff3;display:grid;place-items:center;font-weight:700;font-size:12px;letter-spacing:.06em;text-align:center}
+#brake{height:calc(76px*var(--k))}#gas{height:calc(118px*var(--k));background:rgba(11,107,58,.8)}
+#wheelC{left:14px;bottom:12px;width:calc(138px*var(--k));height:calc(138px*var(--k));border-radius:50%;border:calc(15px*var(--k)) solid #1b1d20;background:radial-gradient(circle,#2a2d31 0 22%,transparent 23%);box-shadow:0 2px 8px #000a,inset 0 0 0 2px #555;display:none}
+#wheelC::before,#wheelC::after{content:"";position:absolute;background:#1b1d20;left:50%;top:50%}
+#wheelC::before{width:100%;height:12%;transform:translate(-50%,-50%)}#wheelC::after{width:12%;height:50%;transform:translate(-50%,0)}
+body.wheel #steer{display:none}body.wheel #wheelC{display:block}body.left #wheelC{left:auto;right:14px}
+#ebrake{width:calc(52px*var(--k));height:calc(52px*var(--k));border-radius:10px;font-size:10px;background:rgba(160,30,30,.8)}
+#horn{width:calc(52px*var(--k));height:calc(52px*var(--k));border-radius:50%;font-size:20px}
+.ped.on{filter:brightness(1.6)}
+body.left #steer{left:auto;right:12px}body.left #pedals{right:auto;left:12px;flex-direction:row-reverse}
+body.bigui{--k:1.28}
+#dash{inset:0;z-index:2;pointer-events:none;display:none;overflow:hidden}
+#dash img{position:absolute;left:50%;bottom:-66vh;width:max(150vw,262vh);transform:translateX(-50%);display:block}
+#dash.bus img{width:max(104vw,205vh);bottom:-15vh}
+#night{inset:0;z-index:1;pointer-events:none;display:none}
+#bal{left:50%;top:104px;transform:translateX(-50%);display:none;background:#fff;color:#111;border-radius:14px;padding:7px 12px;max-width:70vw;font-size:14px;box-shadow:0 3px 10px #0009}
+#bal b{color:var(--sign)}
+.over{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(8,12,16,.55);padding:10px}
+.panel{background:#12171c;border:2px solid var(--ink);border-radius:14px;padding:14px;width:min(600px,100%);max-height:94vh;overflow:auto;touch-action:pan-y}
+.big{display:block;width:100%;margin:6px 0;padding:8px 12px;border-radius:9px;background:var(--ink);color:#10301f;font-weight:700;font-size:16px;text-align:left}
+.big span{display:block;font-weight:400;font-size:12.5px;opacity:.8}
+#load{font-size:13px;opacity:.9;min-height:1.3em}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.x{background:#fff2;border-radius:8px;padding:7px 12px}
+.x.on{background:var(--sign)}
+#tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{display:none}.tab.on{display:block}
+#bigmap{max-width:100%;max-height:56vh;border-radius:8px;display:block;margin:0 auto}
+#list{columns:2;font-size:13px;margin:10px 0 0;padding:0;list-style:none}
+#list li{padding:2px 0;opacity:.55}#list li.f{opacity:1;cursor:pointer;text-decoration:underline dotted}#list li.f::before{content:"✓ ";color:var(--amber)}
+.offer{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;width:100%;text-align:left;background:#1d252c;border-left:5px solid var(--sign);border-radius:8px;padding:9px 12px;margin:7px 0}
+.offer.ride{border-left-color:var(--amber)}
+.offer img{width:84px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}.offer b{display:block}.offer span{font-size:12.5px;opacity:.85;font-variant-numeric:tabular-nums}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1d252c;border-radius:8px;padding:7px 10px;margin:5px 0;font-size:14px}
+.item i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:8px;border:1px solid #fff6}
+.item small{opacity:.7}
+h4{margin:12px 0 4px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+#jobcar{height:44px;margin:-8px 0}
+#pinrow input{flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid #fff5;background:#0c1116;color:var(--ink);user-select:text;-webkit-user-select:text}
+#street{left:50%;bottom:12px;transform:translateX(-50%);display:none;background:var(--sign);color:#fff;border:2px solid #fff;outline:2px solid var(--sign);border-radius:4px;padding:2px 16px;font-weight:700;font-size:17px;letter-spacing:.04em;white-space:nowrap;box-shadow:0 3px 10px #0009;pointer-events:none}
+#gauge{left:10px;top:92px;display:flex;gap:5px;align-items:center;font-size:11px;padding:4px 8px}
+#gauge i{display:block;width:44px;height:7px;border-radius:4px;background:#fff3;overflow:hidden}#gauge i b{display:block;height:100%;background:var(--amber)}#dmgB b{background:#e5484d}
+#cop{inset:0;z-index:4;pointer-events:none;display:none;box-shadow:inset 0 0 0 6px #e5484d;animation:cop .5s steps(1) infinite}@keyframes cop{50%{box-shadow:inset 0 0 0 6px #3b82f6}}
+#shotO img{display:block;width:100%;border-radius:8px;max-height:52vh;object-fit:cover}#shotO img{object-fit:contain}
+/* every message shares one small stack at the top, so none of them covers another or the controls */
+#msgs{position:fixed;z-index:6;top:8px;left:50%;transform:translateX(-50%);width:max(150px,min(430px,calc(100vw - 310px)));display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#msgs>*{position:static!important;transform:none!important;max-width:100%!important;pointer-events:auto}
+#msgs #card{width:100%;grid-template-columns:84px 1fr}#msgs #card img{min-height:52px}
+#msgs #toast{font-size:13px;padding:4px 10px}#msgs #bal{font-size:13px;padding:5px 10px}
+#jobChip{display:none;font-weight:700;font-size:13px;border:2px solid var(--amber);padding:4px 12px}
+#storyO{display:none;width:100%;grid-template-columns:64px 1fr;gap:8px;align-items:start;background:rgba(18,23,28,.9);border:2px solid var(--ink);border-radius:10px;padding:6px 8px}
+#storyO img{display:block;width:64px;height:64px;object-fit:cover;border-radius:6px}
+#storyO h3{margin:0 0 1px;font-size:13.5px}#storyO p{margin:0 0 5px;font-size:11.5px;line-height:1.25}#storyO .row{margin:0;justify-content:flex-end}#storyO .x{padding:4px 10px;font-size:12px}
+#photoUI{left:50%;bottom:12px;transform:translateX(-50%);display:none;gap:8px;align-items:center;font-size:12px}#photoUI input{width:90px}
+body.photo .hud:not(#photoUI){display:none!important}body.photo #photoUI{display:flex}
+#toast{left:50%;top:68px;transform:translateX(-50%);display:none;font-weight:700;text-align:center;max-width:80vw}
+</style>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="dash" class="hud"><img src="art/dash.webp" alt=""></div>
+
+<div id="speed" class="hud pill"><b id="mph">0</b> mph</div>
+<div id="stat" class="hud pill"></div>
+<div id="gauge" class="hud pill">⛽<i id="fuelB"><b></b></i>🔧<i id="dmgB"><b></b></i></div>
+<div id="cop" class="hud"></div>
+<canvas id="mini" class="hud" width="236" height="236"></canvas>
+<div id="tools" class="hud">
+  <button id="bView" title="Change view">👁</button>
+  <button id="bEnv" title="Time and weather">☀️</button>
+  <button id="bRadio" title="Radio">📻</button>
+  <button id="bPhoto" title="Photo mode">📷</button>
+  <button id="bMenu" title="Menu">☰</button>
+</div>
+<button id="mis" class="hud" aria-label="Current mission"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="misP"/></svg><span><b id="misA"></b><small id="misB"></small></span></button>
+<div id="msgs">
+<div id="sign" class="hud"><div class="t"><span id="arrow">⬆</span><span id="signT"></span></div><div class="s" id="signS"></div></div>
+<div id="card" class="hud"><img id="cardI" alt=""><div><small>LANDMARK FOUND</small><h3 id="cardT"></h3><p id="cardP"></p></div></div>
+<div id="bal" class="hud"></div>
+<div id="toast" class="hud pill"></div>
+<div id="tut"><span></span><button aria-label="Skip the lesson">✕</button></div><div id="tro"></div>
+<div id="res"></div>
+<button id="jobChip" class="hud pill"></button>
+<div id="storyO" class="hud"><img id="stI" alt=""><div><h3 id="stT"></h3><p id="stP"></p><div class="row"><button class="x" id="stQuit">Quit story</button><button class="x on" id="stGo">Let's go</button></div></div></div>
+</div>
+<div id="street" class="hud"></div>
+<div id="cd"></div>
+<div id="steer" class="hud"><div id="knob">⇔</div></div>
+<div id="wheelC" class="hud"></div>
+<div id="pedals" class="hud"><div style="display:flex;flex-direction:column;gap:8px"><div id="horn" class="ped">📣</div><div id="ebrake" class="ped">E<br>BRAKE</div></div><div id="brake" class="ped">BRAKE<br>REV</div><div id="gas" class="ped">GAS</div></div>
+
+<div id="title" class="over">
+  <h1 class="vh">Tacoma Cruise</h1>
+  <div id="tArt"><i class="hl a"></i><i class="hl b"></i></div>
+  <div id="tTop"><button id="sndBtn" class="chipb">🔇 Tap for sound</button><span id="tCash" class="cash">$0</span></div>
+  <div id="tMenu">
+    <button id="tStrip"><span id="load">Loading the city…</span><i id="ldBar"><b></b></i></button>
+    <button class="btn pl p-cruise" id="mFree" disabled><i class="pic"><i class="sun"></i><i class="road"><i></i></i><i class="zip"></i><img src="art/car_side.webp" alt=""></i><span class="tx"><b>CRUISE</b><small>Free drive</small></span></button>
+    <div class="r2"><button class="btn pl p-jobs" id="mJobs" disabled><i class="pic"><img src="art/v_truck_side.webp" alt=""></i><span class="tx"><b>JOBS</b><small></small></span></button><button class="btn pl p-story" id="mStory" disabled><i class="pic"><i class="crew"></i></i><span class="tx"><b>STORY</b><small></small></span></button></div>
+    <div class="r3"><button class="btn pl p-race" data-go="tRace" disabled><i class="pic"><i class="flag"></i><img src="art/v_sport_side.webp" alt=""></i><span class="tx"><b>RACES</b><small></small></span></button><button class="btn pl p-fun" data-go="tFun" disabled><i class="pic"><img src="art/v_bus_side.webp" alt=""></i><span class="tx"><b>ACTIVITIES</b><small></small></span></button><button class="btn pl p-map" data-go="tMap" disabled><i class="pic"><i class="sat"></i><i class="pin"></i></i><span class="tx"><b>MAP</b><small></small></span></button></div>
+    <div class="r3"><button class="btn pl p-gar" data-go="tGar" disabled><i class="pic"><img src="art/car_front.webp" alt=""></i><span class="tx"><b>GARAGE</b><small></small></span></button><button class="btn pl p-tro" data-go="tTro" disabled><i class="pic"><i class="cup">🏆</i></i><span class="tx"><b>TROPHIES</b><small></small></span></button><button class="btn pl p-opt" data-go="tSet" disabled><i class="pic"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1h4l.6 3 2 .9 2.600-1.700 2.800 2.800-1.700 2.600.9 2 3 .6v4l-3 .6-.9 2 1.700 2.600-2.800 2.800-2.600-1.700-2 .9-.6 3h-4l-.6-3-2-.9-2.600 1.700L2 20.400l1.700-2.600-.9-2-3-.6v-4l3-.6.9-2L2 6l2.800-2.800 2.600 1.700 2-.9zM12 8.600a4.400 4.400 0 1 0 0 8.800 4.400 4.400 0 0 0 0-8.800z"/></svg></i><span class="tx"><b>OPTIONS</b><small></small></span></button></div>
+    <div id="tCr"><button data-go="tHow" disabled>How to play</button> · Created by ZP1</div>
+  </div>
+</div>
+
+<div id="ldO"><div class="b"><b id="ldT1">GET READY</b><i><u id="ldU"></u></i><small id="ldT2">Loading</small></div></div>
+<script>
+/* taps count from the very first moment, even while the city is still loading: the tap shows a loading screen at once and is carried out as soon as it can be */
+window.BOOT={want:null,on:false,show(t){this.on=true;document.getElementById('ldT1').textContent=t;document.getElementById('ldO').className='on'},hide(){this.on=false;document.getElementById('ldO').className=''},pct(p,t){document.getElementById('ldU').style.transform='scaleX('+Math.max(.03,Math.min(1,p))+')';document.getElementById('ldT2').textContent=t}};
+document.getElementById('title').addEventListener('click',function(e){if(BOOT.want||e.target.closest('button:not(:disabled)'))return;var L=this.querySelectorAll('button:disabled');for(var i=0;i<L.length;i++){var r=L[i].getBoundingClientRect();if(r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){BOOT.want=L[i];var b=L[i].querySelector('b');BOOT.show(b?b.textContent:'GET READY');return}}});
+</script>
+
+<div id="mapO" class="over"><div class="panel">
+  <div id="shH"><button class="btn dark sm" id="mapX" aria-label="Back">◀</button><h2 id="shT">MAP</h2><span class="cash" id="garCash"></span><button class="btn green sm" id="shGo">▶ DRIVE</button></div>
+  <div id="shB">
+  <nav id="nav"></nav>
+  <div id="shC">
+  <div id="tabs" hidden><button class="x on" data-t="tMap">Map</button><button class="x" data-t="tRace">Races</button><button class="x" data-t="tGar">Garage</button><button class="x" data-t="tSet">Settings</button></div>
+  <div class="tab on" id="tMap">
+    <div id="mapW"><canvas id="bigmap" width="994" height="930"></canvas><div id="mapS"><h3 id="mapH"></h3><div id="lmBar"><b></b></div><p class="nt">Pinch to zoom. Tap a dot or a street for directions. Yellow dots are found.</p>
+     <h4>My places</h4><div id="pins"></div>
+     <div class="row" id="pinrow"><input id="pinName" maxlength="18" placeholder="Name this spot"><button class="btn blue sm" id="pinAdd">PIN IT</button></div>
+     <div class="row"><button class="btn dark sm" id="unstick">BACK ON A ROAD</button><button class="btn dark sm" id="toTitle">MAIN MENU</button></div></div></div>
+    <h4>Landmarks</h4><div id="album" class="grid"></div><ul id="list" hidden></ul>
+  </div>
+  <div class="tab" id="tRace"><div id="rivals"></div><div id="raceG" class="grid"></div><div id="races" hidden></div></div>
+  <div class="tab" id="tGar"><div id="garage"></div></div>
+  <div class="tab" id="tTro"><div id="trophies"></div></div>
+  <div class="tab" id="tSet"><div id="settings"></div></div>
+  <div class="tab" id="tHow"><div id="howto"></div></div>
+  </div></div>
+</div></div>
+
+<div id="jobO" class="over"><div class="panel">
+  <div id="jbH"><button class="btn dark sm" id="jobX" aria-label="Close">◀</button><h2>JOB BOARD</h2><span id="cashB" class="cash"></span></div>
+  <div id="offers"></div>
+</div></div>
+
+<script src="three.min.js"></script>
+<div id="photoUI" class="hud pill">Far <input id="phD" type="range" min="6" max="70" value="14"> High <input id="phY" type="range" min="1" max="45" value="5"><button class="btn gold sm" id="phSnap">SNAP</button><button class="btn dark sm" id="phDone">DONE</button></div>
+<div id="shotO" class="over"><div class="panel"><img id="shotI" alt="Your postcard"><p style="font-size:13px;margin:8px 0">Press and hold the picture to save or share it.</p><button class="btn dark sm" id="shotX">CLOSE</button></div></div>
+<script src="game.js"></script>
+<script src="houses.js"></script>
+<script src="buildings.js"></script>
+<script src="extras.js"></script>
+<script src="features.js"></script>
+<script src="ui.js"></script>
+<script src="landmarks.js"></script>
+<script src="landmarks2.js"></script>
+<script src="more.js"></script>
+<script src="stores.js"></script>
+<script src="speed.js"></script>
+<script src="life.js"></script>
+<script src="town.js"></script>
+<script src="arcade.js"></script>
+<script src="stunt.js"></script>
+<script src="cars.js"></script>
+<script src="night.js"></script>
+<script src="town2.js"></script>
+<script src="events.js"></script>
+<script src="custom.js"></script>
+<script src="bigmap.js"></script>
+<script src="fluid.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

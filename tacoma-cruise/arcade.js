@@ -1,0 +1,21 @@
+'use strict';
+/* Arcade handling, the parts you see and hear: boost button, flames, speed streaks, landings, close passes and the switch in Options. */
+if(st.phys==null)st.phys=1;
+(()=>{const B=$('brake'),c=document.createElement('div'),b=document.createElement('div');c.id='brkC';b.id='boost';b.className='ped';b.innerHTML='<i></i><span>BOOST</span>';B.parentNode.insertBefore(c,B);c.append(b,B);hold(b,()=>{inp.bst=1;if(auto){auto=false;inp.steer=0}},()=>inp.bst=0)})();
+const PAR0={...PAR};function applyPhys(){const a=st.phys!==0;$('boost').style.display=a?'grid':'none';for(const k in PAR0)PAR[k]=PAR0[k]*(a?.92:1)}applyPhys();
+EXT.menu.push(()=>{$('settings').insertBefore(row('<b>Handling</b><br><small>Arcade: drifts, boost and jumps. Realistic: calmer and heavier</small>',st.phys?'Arcade':'Realistic',()=>{st.phys=st.phys?0:1;applyPhys();save();drawMenu()},!!st.phys),$('settings').firstChild)});
+const AF=(()=>{const g=new THREE.Group(),m=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false});[-.5,.5].forEach(x=>[[.24,2.6,0x2f7dff],[.13,1.5,0xe8f4ff]].forEach((q,qi)=>{const o=new THREE.Mesh(new THREE.ConeGeometry(q[0],q[1],10,1,true).rotateX(Math.PI/2).translate(0,0,q[1]/2),m(q[2]));o.position.set(x,.38,0);o.userData.core=qi;g.add(o)}));g.visible=false;
+ // streaks sit out at the edges, never in front of the road
+ const n=34,G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3));const L=new THREE.LineSegments(G,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,fog:false}));L.frustumCulled=false;L.visible=false;scene.add(L);const P=[...Array(n)].map((_,i)=>({a:hrnd(i,31)*6.283,r:5.5+hrnd(i,32)*6,z:hrnd(i,33)*46}));return{g,L,P,n}})();
+EXT.land=(hit,t)=>{shake=Math.max(shake,Math.min(.4,hit*.022));buzz(hit>14?45:20);thud(Math.min(26,hit*1.5));if(st.slow)return;let k=0;for(const s of PUFF){if(s.visible)continue;const a=k*1.05;s.position.set(car.x+Math.cos(a)*1.3,hAt(car.x,car.z)+.4,car.z+Math.sin(a)*1.3);s.t=0;s.life=.8;s.sz=2.4;s.op=.45;s.material.color.setHex(0xd8d2c6);s.scale.setScalar(.6);s.visible=true;if(++k>5)break}};
+let bG=null,bF=null;const PASS=new Map();
+EXT.step.push((dt,live)=>{const on=live&&ARC.on(),v=Math.abs(car.v);if(!live)ARC.bst=false;
+ if(ARC.kick>0)ARC.kick-=dt;const hot=on&&(ARC.bst||ARC.kick>0);ARC.fov+=((on?(ARC.bst?13:0)+clamp((v-40)/24,0,1)*4:0)-ARC.fov)*Math.min(1,dt*4);
+ if(on){ARC.nos=Math.min(100,ARC.nos+dt*1.6);
+  // slipping past another car at speed earns boost
+  for(const c of traffic){const p=c.g.position,dx=p.x-car.x,dz=p.z-car.z,d=Math.hypot(dx,dz);if(d>14){PASS.delete(c);continue}if(PASS.get(c)||v<30)continue;const s=Math.sin(car.h),k=Math.cos(car.h),al=dx*s-dz*k,la=Math.abs(dx*k+dz*s);if(Math.abs(al)<c.half+1&&la<5&&!(c.hitT>time)){PASS.set(c,1);EXT.combo&&EXT.combo('CLOSE PASS',80);ARC.nos=Math.min(100,ARC.nos+11);beep(1240,.05)}}}
+ const e=$('boost');e.firstChild.style.height=ARC.nos.toFixed(0)+'%';e.classList.toggle('full',ARC.nos>=25);e.classList.toggle('go',ARC.bst);
+ if(AF.g.parent!==carG)carG.add(AF.g);AF.g.visible=hot&&st.view===3;if(AF.g.visible){AF.g.position.z=tempCar?3:2.3;const k=(ARC.bst?1:.6)*(.8+Math.random()*.4);AF.g.scale.set(1,1,k)}
+ const L=AF.L,o=on&&!st.slow&&st.view===3?clamp((v-62)/22,0,1)*.32:0;L.visible=o>.02;if(L.visible){L.material.opacity=o;const a=L.geometry.attributes.position.array,s=Math.sin(car.h),k=Math.cos(car.h),y=hAt(car.x,car.z)+3;AF.P.forEach((p,i)=>{p.z-=v*dt*1.1;if(p.z<-6)p.z+=46;const x=Math.cos(p.a)*p.r*1.5,h=Math.abs(Math.sin(p.a))*p.r*.8+.6;[p.z,p.z+2.6].forEach((z,j)=>{const q=i*6+j*3;a[q]=car.x+s*z+k*x;a[q+1]=y+h;a[q+2]=car.z-k*z+s*x})});L.geometry.attributes.position.needsUpdate=true}
+ if(ac){if(!bG){bG=ac.createGain();bG.gain.value=0;bF=ac.createBiquadFilter();bF.type='bandpass';bF.frequency.value=700;bF.Q.value=.7;const u=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=u.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=u;n.loop=true;n.connect(bF);bF.connect(bG);bG.connect(OUT());n.start()}bG.gain.value+=((sndOn&&hot?.11:0)-bG.gain.value)*Math.min(1,dt*9);bF.frequency.value=600+v*9}});
+Object.assign(window.__x,{ARC,applyPhys});
