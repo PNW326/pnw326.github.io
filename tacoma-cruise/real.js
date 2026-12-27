@@ -14,7 +14,7 @@ function c3lamps(k,u,m){const b=C3L[k];if(!b)return m;m.onBeforeCompile=s=>{s.un
  {float ax=abs(vC3p.x),tail=step(.3,vC3p.z),bx=step(c3x.x,ax)*step(ax,c3x.y)*step(c3x.z,vC3p.y)*step(vC3p.y,c3x.w)*tail*step(.25,vC3n);vec3 q=texture2D(map,vUv).rgb;float rd=c3r*smoothstep(.16,.34,q.r-max(q.g,q.b))*tail,l=max(bx,rd);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.015,.015),l);totalEmissiveRadiance+=vec3(1.,.07,.05)*l*(.06+max(0.,c3b.r-.42)*1.6);}`)};m.customProgramCacheKey=()=>'c3lamp';return m}
 function c3apply(g,key,L,paint,o){const k=c3key(key),pl=!!(o&&o.wheel!=null),M=pl&&C3.hi[k]||C3.lo[k];if(!M||!g||g.userData.c3===M)return false;const u=g.userData;
- /* the car you drive keeps its body in a tilting group: the old body has to leave that group and the new one go into it */const B=u.body||g,dy=u.body?-.4:0,all=()=>u.body?g.children.concat(u.body.children):g.children.slice();
+ /* the car you drive keeps its body in a tilting group: the old body has to leave that group and the new one go into it */const B=u.body||g,dy=(u.body?-.4:0)+(u.up||0),all=()=>u.body?g.children.concat(u.body.children):g.children.slice();
  if(u.c3m){u.c3m.parent&&u.c3m.parent.remove(u.c3m);u.c3m.material.dispose()}
  for(const c of all())if(c.isMesh&&c.material===u.br)c.parent.remove(c);/* the old flat brake panels: they hung behind the new bodies like dark stripes */
  // the photo body, its end plates and its flat wheels go; the shadow, the brake glow and the light bar stay
