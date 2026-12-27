@@ -1,5 +1,5 @@
 #!/bin/bash
-# Adds Tacoma Cruise to the ZachsApps.org market as a new game, with its trailer and screenshots.
+# Adds Tacoma Cruise to the ZachsApps.org market as a new game, with its trailer and screenshots, then puts it on the 30-minute auto-sync.
 # It uses the market's own release code (the same steps as the dashboard's "Add a new game"),
 # the saved read-only GitHub key for the trailer (nothing to paste) and one short restart of the market.
 # Backs up the game lists first and puts them back by itself if the site doesn't come back healthy.
@@ -8,7 +8,8 @@ set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; ST="$MD/market-plus/state"
 RAW=https://raw.githubusercontent.com/PNW326/pnw326.github.io/2a53dd2b897c19b738cfc66def0d58b4fbca4018
 FILE=TacomaCruise.apk; SIZE=86126536; SHA=39a78ef907cfedcf9b3ed8c68b5a3fd767cae176410cbb7b4bc9530bfdd2fdb1
-CONF=/etc/zachsapps/autosync.conf
+LINE="PNW326/aero-controls-knockout|TacomaCruise.apk|TacomaCruise.apk"
+CONF=/etc/zachsapps/autosync.conf; BIN=/usr/local/bin/zachsapps-autosync; LOG=/var/log/zachsapps-autosync.log
 say(){ printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 die(){ printf '\n\033[1;31m%s\033[0m\n' "$*"; exit 1; }
 [ "$(id -u)" = 0 ] || die "Run as root."
@@ -75,9 +76,22 @@ if curl -fsSL -H "Authorization: Bearer $KEY" -o "$W/code.tgz" "https://api.gith
 else echo "  Couldn't get the trailer. The game itself is fine."; fi
 unset KEY
 
+say "6. Putting Tacoma Cruise on the auto-sync"
+if [ ! -x "$BIN" ] || [ ! -f "$CONF" ]; then
+  echo "  The auto-sync isn't installed here, so the site keeps the build it has. Tell Claude."
+elif grep -v '^\s*#' "$CONF" | cut -d'|' -f3 | grep -qx "$FILE"; then
+  echo "  already on it"
+else
+  [ -n "$(tail -c1 "$CONF")" ] && echo >> "$CONF"
+  printf '%s\n' "$LINE" >> "$CONF" && echo "  added" || echo "  Couldn't add it. Tell Claude."
+fi
+if [ -x "$BIN" ]; then
+  echo "  checking GitHub for newer builds now (a minute or two)..."
+  $BIN 2>&1 | tee -a "$LOG" | grep -i "TacomaCruise" | sed 's/^/  /'
+fi
 rm -rf "$W"
 
-say "6. Checking the site"
+say "7. Checking the site"
 dl=$(curl -s -o /dev/null -r 0-99 -w '%{http_code}' "https://zachsapps.org/download/$FILE")
 echo "  download check: $dl (200 or 206 is good)"
 R=no
