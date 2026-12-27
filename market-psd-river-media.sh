@@ -14,6 +14,9 @@ die(){ printf '\n\033[1;31m%s\033[0m\n' "$*"; exit 1; }
 C=$(docker ps --format '{{.Names}}' | grep -- '-market-1$' | head -1); [ -n "$C" ] || die "Can't find the market container. Nothing was changed."
 W=$(mktemp -d); BK=/root/psd-river-media-backup-$(date +%Y%m%d%H%M%S); mkdir -p "$BK"
 
+say "0. Making sure the newest build is on the site (the regular 30-minute check, run now)"
+[ -x /usr/local/bin/zachsapps-autosync ] && /usr/local/bin/zachsapps-autosync 2>&1 | tee -a /var/log/zachsapps-autosync.log | grep PugetSoundDerby | sed 's/^/  /' || echo "  nothing newer"
+
 say "1. Getting the new trailer and screenshots"
 KEY=$(cat /etc/zachsapps/github-read.key 2>/dev/null) || die "No saved key found. Nothing was changed."
 curl -fsSL -H "Authorization: Bearer $KEY" -o "$W/code.tgz" "https://api.github.com/repos/$REPO/tarball/$COMMIT" || die "Couldn't download. Check the key. Nothing was changed."
