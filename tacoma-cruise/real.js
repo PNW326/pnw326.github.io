@@ -10,7 +10,7 @@ function c3apply(g,key,L,paint,o){const k=c3key(key),pl=!!(o&&o.wheel!=null),M=p
  if(u.c3m){g.remove(u.c3m);u.c3m.material.dispose()}
  // the photo body, its end plates and its flat wheels go; the shadow, the brake glow and the light bar stay
  for(const c of g.children.slice()){if(c===u.pass)continue;if(c.isMesh){const m=c.material;if(Array.isArray(m)||m.isMeshPhongMaterial&&m.map)g.remove(c)}else if(c.isGroup&&u.pivots&&(u.pivots.includes(c)||c.children.some(w=>u.wheels.includes(w))))g.remove(c)}
- const mesh=new THREE.Mesh(M.geo,new THREE.MeshPhongMaterial({map:M.tex,color:c3tint(k,paint),shininess:pl?70:40,specular:pl?0x666666:0x333333}));mesh.scale.setScalar(L);mesh.castShadow=true;g.add(mesh);u.c3=M;u.c3m=mesh;
+ const mesh=new THREE.Mesh(M.geo,new THREE.MeshPhongMaterial({map:M.tex,color:c3tint(k,paint),shininess:pl?70:40,specular:pl?0x666666:0x333333}));mesh.scale.setScalar(L);/* the city's shadow picture is only redrawn every few metres, so a moving car must not be in it; the soft shadow under the car stays */mesh.castShadow=false;g.add(mesh);u.c3=M;u.c3m=mesh;
  if(o&&o.lift){mesh.material.emissive.setHex(0x3c3f42);mesh.material.emissiveMap=M.tex}return true}
 {const p0=photoCar;photoCar=function(key,L,paint,mode,o){const g=p0(key,L,paint,mode,o);try{const k=c3key(key),pl=!!(o&&o.wheel!=null);if(C3.keys.includes(k)){if(!c3apply(g,key,L,paint,o)||pl&&!C3.hi[k])C3.reg.push([g,key,L,paint,o]);if(pl)c3load(k,true,()=>{if(g===carG)c3apply(g,key,L,paint,o)})}}catch(e){}return g}}
 // all the light models are fetched once at the start; when the last one is in, every car already on the road and every parked car is swapped
