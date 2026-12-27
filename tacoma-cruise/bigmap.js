@@ -10,7 +10,7 @@ const BM={z:1,x:W/2,y:H/2,P:new Map(),pick:null,max:16,raf:0};
  const fit=()=>{BM.z=clamp(BM.z,1,BM.max);const hw=W/2/BM.z,hh=H/2/BM.z;BM.x=clamp(BM.x,hw,W-hw);BM.y=clamp(BM.y,hh,H-hh)};
  const HOT=[];
  function draw(){fit();const z=BM.z,k=sc(),hw=CW/2/k,hh=CH/2/k,big=Math.min(2.2,1+(z-1)*.14),F=clamp(CW/(c.clientWidth||CW),1,3.2);HOT.length=0;g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#1e3a44';g.fillRect(0,0,CW,CH);
-  const im=z>1.25&&MAPS.hi||MAPS.lo||miniImg,q=im.width/W;if(im.width)g.drawImage(im,(BM.x-hw)*q,(BM.y-hh)*q,hw*2*q,hh*2*q,0,0,CW,CH);
+  const im=z>1.25&&MAPS.hi||MAPS.lo||miniImg,q=im.width/W;if(im.width)drawClip(g,im,(BM.x-hw)*q,(BM.y-hh)*q,hw*2*q,hh*2*q,0,0,CW,CH);
   const vis=(x,y,m)=>x>-m&&y>-m&&x<CW+m&&y<CH+m;
   if(z>3){const x0=(BM.x-W/2)*S,z0=(BM.y-H/2)*S,rx=hw*S,rz=hh*S,L=SEGS.filter(s=>s.k!==2&&Math.abs(s.mx-x0)<rx+s.len/2&&Math.abs(s.mz-z0)<rz+s.len/2);g.globalAlpha=clamp((z-3)/1.5,0,1);g.lineCap='round';
    for(const [col,e] of[['#20262b',3],['#dfe4e6',0]])for(const b of[0,1]){g.strokeStyle=e?col:b?'#ffd977':col;g.lineWidth=(b?13:7.5)/S*k+e;g.beginPath();for(const s of L)if(!!s.k==b){g.moveTo(X(s.x1),Y(s.z1));g.lineTo(X(s.x2),Y(s.z2))}g.stroke()}

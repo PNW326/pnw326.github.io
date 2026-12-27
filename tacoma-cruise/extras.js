@@ -119,7 +119,7 @@ EXT.loaded.push(()=>{REAL.fuel.map(f=>[f[0],f[1],0,f[2]]).concat([[1300,1442,1],
   // clear any house standing on the lot
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=bGrid.get((Math.floor(p[0]/CELL)+i)+','+(Math.floor(p[1]/CELL)+j));if(l)l.forEach(o=>{const r=Math.max(o.w,o.d)/2;if(o.hs&&(Math.hypot(o.x-p[0],o.z-p[1])<r+13||d[2]&&Math.hypot(o.x-p[0],o.z-p[1]+12)<r+11)){o.hs=0;o.w=o.d=-99}})}hCx=1e9;chunks.push({m:g,x:p[0],z:p[1],far:900})})});
 EXT.crash.push(v=>{const add=clamp((v-14)*(ARC.on()?.26:.5),0,ARC.on()?9:16);if(add>0){const was=st.dmg;st.dmg=Math.min(100,st.dmg+add);if(was<=45&&st.dmg>45)toast('The car is taking a beating. Find a repair shop.');if(was<=75&&st.dmg>75)toast('Heavy damage. Top speed is down.')}});
-EXT.step.push((dt,live)=>{if(live){if(!act&&!auto)st.fuel=Math.max(0,st.fuel-Math.abs(car.v)*dt*.0026);shopCool-=dt;
+EXT.step.push((dt,live)=>{if(live){if(!act&&!auto&&!st.easy)st.fuel=Math.max(0,st.fuel-Math.abs(car.v)*dt*.0026);shopCool-=dt;
   if(st.fuel<=0&&!act&&!auto){vmul=.14;if(!gasWarn){gasWarn=true;toast('Out of gas. Open ☰ Settings for a tow.')}}else{gasWarn=false;vmul=st.dmg>75?.6:st.dmg>45?.82:1}
   if(Math.abs(car.v)<4&&shopCool<=0)for(const s of SHOPS){if(Math.hypot(s.x-car.x,s.z-car.z)>30)continue;
    if(!s.fix&&st.fuel<96){const cost=Math.round((100-st.fuel)*.35),pay=Math.min(cost,st.cash);st.cash-=pay;st.fuel=100;toast('Filled up: $'+pay+(pay<cost?'. The rest is on the house.':''));beep(700,.2);shopCool=4;save()}
@@ -224,7 +224,7 @@ function tintTex(key,img,paint,mode){const ck=key+paint+mode;if(texCache[ck])ret
   const nz=x=>{for(let q=0;q<w;q++){if(x-q>=0&&top[x-q]>=0)return x-q;if(x+q<w&&top[x+q]>=0)return x+q}return -1};
   // near the bumpers use the last full-width column, so the corner takes the colour of the fender beside it
   const f0=w*.07|0,f1=w*.93|0;for(let x=0;x<w;x++){const X=nz(x);if(X<0)continue;for(let y=0;y<h;y++){if(ok(x,y)&&y>=top[X]&&y<=bot[X])continue;const S=x<f0?nz(f0):x>f1?nz(f1):X;cp(x,y,S,Math.max(top[S],Math.min(bot[S],y)))}}g.putImageData(d,0,0)}
- const t=new THREE.CanvasTexture(c);t.anisotropy=4;return texCache[ck]=t}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;/* the side picture is read again for tinted glass and wheel wells; the other views are only needed until the chip has them */if(!key.endsWith('s'))t.onUpdate=()=>{t.onUpdate=null;setTimeout(()=>{c.width=c.height=1},0)};return texCache[ck]=t}
 let shM=null;function shMat(){if(shM)return shM;const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.filter='blur(6px)';g.fillStyle='#000';g.beginPath();g.roundRect?g.roundRect(11,13,42,102,9):g.rect(11,13,42,102);g.fill();return shM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.62,depthWrite:false})}
 // the wheels in the side picture become the real wheels; the picture keeps dark empty wheel wells
 function wellTex(key,img,paint,mode,I,rf){const ck='well'+key+paint+mode;if(texCache[ck])return texCache[ck];const s=tintTex(key+'s',img,paint,mode).image,c=document.createElement('canvas');c.width=s.width;c.height=s.height;const g=c.getContext('2d');g.drawImage(s,0,0);I.wheels.forEach(f=>{g.fillStyle='#0b0c0d';g.beginPath();g.arc(f*c.width,c.height-rf*c.width,rf*c.width*1.07,0,7);g.fill()});const t=new THREE.CanvasTexture(c);t.anisotropy=4;return texCache[ck]=t}

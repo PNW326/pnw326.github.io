@@ -124,6 +124,8 @@ EXT.step.push((dt,live)=>{if(!live){if(!playing&&chase)endChase();return}
  if(PC.cars.length<Math.min(3,PC.lv)){const p=PC.tr[Math.max(0,PC.tr.length-48)];if(p&&Math.hypot(p[0]-car.x,p[1]-car.z)>120){const c=copCar(),used=PC.cars.map(q=>q.off);c.off=[0,1,2].find(o=>!used.includes(o));c.x=p[0];c.z=p[1];c.h=car.h;c.v=50;c.i=null;PC.cars.push(c)}}
  if(PC.lv>=3&&!PC.blk&&(PC.bcool-=dt)<=0&&car.v>28)roadblock();
  let md=1e9;for(const c of PC.cars){copStep(c,dt);md=Math.min(md,Math.hypot(c.x-car.x,c.z-car.z))}
+ // after every cruiser has moved, none is left inside your car: it gives way, or you do if it is against a wall
+ if(!(car.air>1.7))for(const c of PC.blk?PC.cars.concat(PC.blk):PC.cars){const q=hitMe(c.x,c.z,carH(c),c.half,carW(c));if(!q||q.d<.04)continue;const x=c.x-q.x*q.d,z=c.z-q.z*q.d;if(!blocked(x,z)){c.x=x;c.z=z;c.g.position.x=x;c.g.position.z=z}else backMe(q,q.d)}
  if(PC.blk){const B=PC.blk;B.forEach(c=>copStep(c,dt));const d=Math.hypot(B.p[0]-car.x,B.p[1]-car.z),f=(B.p[0]-car.x)*Math.sin(car.h)-(B.p[1]-car.z)*Math.cos(car.h);if(d<9&&!B.ok){B.ok=1;setTimeout(()=>{if(PC.blk===B&&B.every(c=>!c.kn)&&car.v>20)EXT.combo('THREADED IT',150)},500)}if(f<-60&&d>60||d>420){B.forEach(dropCop);PC.blk=null;PC.bcool=16}}
  if(!chase)return;if(sir&&sndOn){sir.o.frequency.value=700+250*Math.sin(time*5);sir.g.gain.value=clamp(.05-md*.00015,0,.05)}
  PC.bust=md<9&&Math.abs(car.v)<8?PC.bust+dt:Math.max(0,PC.bust-dt*2);const was=PC.lost>.5;PC.lost=md>150?PC.lost+dt:Math.max(0,PC.lost-dt*2);if(was!==PC.lost>.5)star();

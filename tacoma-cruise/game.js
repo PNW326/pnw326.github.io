@@ -291,12 +291,15 @@ const BUILD={
  titlow(g){box(g,30,9,18,0x7a5a3c);const r=cyl(g,0,23,8,0x39473c,0,9,0,4);r.rotation.y=Math.PI/4;r.scale.z=.7;box(g,4,6,.4,0xf1ead6,0,0,9.3);box(g,3,6,3,0x6b5a4a,9,9,2)},
  narrows(){}
 };
+/* a drawn picture (sign, wall, board) that is only painted when it first comes into view, and let go once the graphics chip has it.
+   Nearly all of them are for places far from where you are, so they no longer take up room for the whole drive */
+function lazyTex(w,h,f){const t=new THREE.Texture();let c=null;t.lazy=true;Object.defineProperty(t,'image',{configurable:true,set(){},get(){if(!c){c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h)}return c}});
+ t.onUpdate=()=>{const k=c;c=null;if(k)setTimeout(()=>{k.width=k.height=1},0)};t.needsUpdate=true;return t}
 function label(text,bg,top){ // top: always drawn over the city (your own pins, the rival); every other sign hides behind walls
- const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
- g.fillStyle=bg||'#6b4423';g.strokeStyle='#f4f1e8';g.lineWidth=6;g.beginPath();g.rect(4,4,504,88);g.fill();g.stroke();
- g.fillStyle='#f4f1e8';g.textAlign='center';g.textBaseline='middle';let fs=40;g.font='bold 40px Helvetica,Arial,sans-serif';
- while(g.measureText(text).width>480&&fs>20){fs-=2;g.font='bold '+fs+'px Helvetica,Arial,sans-serif'}g.fillText(text,256,50);
- const ct=new THREE.CanvasTexture(c);ct.onUpdate=()=>{ct.onUpdate=null;setTimeout(()=>{c.width=c.height=1},0)};/* the drawing itself is not needed once the chip has it */const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ct,depthTest:!top,depthWrite:false,fog:false,transparent:true}));s.renderOrder=10;return s}
+ const ct=lazyTex(512,96,g=>{g.fillStyle=bg||'#6b4423';g.strokeStyle='#f4f1e8';g.lineWidth=6;g.beginPath();g.rect(4,4,504,88);g.fill();g.stroke();
+  g.fillStyle='#f4f1e8';g.textAlign='center';g.textBaseline='middle';let fs=40;g.font='bold 40px Helvetica,Arial,sans-serif';
+  while(g.measureText(text).width>480&&fs>20){fs-=2;g.font='bold '+fs+'px Helvetica,Arial,sans-serif'}g.fillText(text,256,50)});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ct,depthTest:!top,depthWrite:false,fog:false,transparent:true}));s.renderOrder=10;return s}
 const beaconMat=new THREE.MeshBasicMaterial({color:0xffc531,transparent:true,opacity:.28,depthWrite:false,fog:false});
 const labels=[];
 LM.forEach(l=>{const g=new THREE.Group();g.position.set(l.x,0,l.z);(BUILD[l.id]||(()=>{}))(g);scene.add(g);l.g=g;
@@ -525,10 +528,10 @@ function vehModel(type){const g=new THREE.Group(),c=TCOL[Math.random()*TCOL.leng
 function newVeh(type){return{g:vehModel(type),type,seg:null,t:0,dir:1,sp:18,wait:0,chase:false,half:type==='bus'||type==='truck'?5.6:2.3,x:0,z:0}}
 function respawn(c){const near=SEGS.filter(s=>s.len>140&&Math.hypot(s.mx-car.x,s.mz-car.z)<(c.type==='car'?560:900)&&(c.type==='car'||c.type==='cop'||c.type==='sbus'||c.type==='amb'||s.k>=1||s.len>300));if(!near.length){c.g.visible=false;c.seg=null;return}
  const lit=c.type==='car'&&Math.random()<.5?near.filter(s=>s.k<2&&s.cross.some(q=>q.sig)&&Math.hypot(s.mx-car.x,s.mz-car.z)<520):[];for(let k=0;k<8;k++){const L=lit.length&&k<5?lit:near,s=L[Math.random()*L.length|0],t=Math.random(),x=s.x1+(s.x2-s.x1)*t,z=s.z1+(s.z2-s.z1)*t;
-  if(Math.hypot(x-car.x,z-car.z)<140)continue;c.seg=s;c.t=t;c.dir=s.ow||Math.random()<.5?1:-1;c.sp=((s.k===2?28:15)+Math.random()*8)*(c.half>3?.8:1);c.cv=c.sp;c.plan=c.skip=null;c.po=0;c.g.visible=true;return}c.g.visible=false;c.seg=null}
+  if(Math.hypot(x-car.x,z-car.z)<140)continue;c.seg=s;c.t=t;c.dir=s.ow||Math.random()<.5?1:-1;c.sp=((s.k===2?28:15)+Math.random()*8)*(c.half>3?.8:1)*(st.easy?.78:1);c.cv=c.sp;c.plan=c.skip=null;c.po=0;c.g.visible=true;return}c.g.visible=false;c.seg=null}
 function fillTraffic(n){while(traffic.length<n){const i=traffic.length;traffic.push(newVeh(i===14||i===15?'cop':i>15?'car':i===10?'sbus':i===12?'amb':i%7===3?'bus':i===8?'fire':i%7===5?'truck':'car'))}}
 function updateTraffic(dt){fillTraffic(26);
- traffic.forEach((c,i)=>{if(st.slow&&i>=6&&i!==14||i>15&&(st.lv>0||i>25)){c.g.visible=false;c.seg=null;return}if(c.chase)return;if(c.kn){EXT.slide(c,dt);return}
+ traffic.forEach((c,i)=>{if((st.slow||st.easy)&&i>=6&&i!==14||i>15&&(st.lv>0||i>25)){c.g.visible=false;c.seg=null;return}if(c.chase)return;if(c.kn){EXT.slide(c,dt);return}
   if(!c.seg){if(Math.random()<dt*2)respawn(c);return}let s=c.seg;
   const ux=(s.x2-s.x1)/s.len*c.dir,uz=(s.z2-s.z1)/s.len*c.dir,off=(s.ow?0:s.k?3:2.1)+(c.po||0);
   const x=s.x1+(s.x2-s.x1)*c.t-uz*off,z=s.z1+(s.z2-s.z1)*c.t+ux*off;c.x=x;c.z=z;
@@ -663,6 +666,8 @@ const miniImg=new Image();miniImg.src='mini.jpg';
 const MAPS={lo:null,hi:null};miniImg.addEventListener('load',()=>createImageBitmap(miniImg).then(b=>MAPS.lo=b).catch(()=>{}));
 document.querySelectorAll('#tabs .x').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs .x').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.t))});
 function row(html,btn,fn,on){const d=document.createElement('div');d.className='item';d.innerHTML='<span>'+html+'</span>';const b=document.createElement('button');b.className='x'+(on?' on':'');b.textContent=btn;b.onclick=fn;d.appendChild(b);return d}
+// a piece of a picture drawn onto a map. Safari draws nothing at all when the piece hangs over the picture's edge, so it is trimmed to the picture first
+function drawClip(g,im,sx,sy,sw,sh,dx,dy,dw,dh){const kx=dw/sw,ky=dh/sh,x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(im.width,sx+sw),y1=Math.min(im.height,sy+sh);if(x1-x0<.5||y1-y0<.5)return;g.drawImage(im,x0,y0,x1-x0,y1-y0,dx+(x0-sx)*kx,dy+(y0-sy)*ky,(x1-x0)*kx,(y1-y0)*ky)}
 function drawMenu(){const c=$('bigmap'),g=c.getContext('2d');g.drawImage(MAPS.lo||miniImg,0,0,c.width,c.height);const k=c.width/W;
  LM.forEach(l=>{const f=st.found.includes(l.id);g.beginPath();g.arc(l.p[0]*k,l.p[1]*k,7,0,7);g.fillStyle=f?'#ffc531':'#fff';g.fill();g.lineWidth=2;g.strokeStyle='#111';g.stroke()});
  st.pins.forEach(p=>{g.beginPath();g.arc((p.x/S+W/2)*k,(p.z/S+H/2)*k,8,0,7);g.fillStyle='#4aa3ff';g.fill();g.strokeStyle='#fff';g.stroke()});
@@ -715,7 +720,7 @@ function miniRoads(px,py,span,sc,R){if(Math.hypot(px-MZ.cx,py-MZ.cy)>span*.4||MZ
  mg.globalAlpha=1}
 function drawMini(){const R=118,span=st.mz||260;mg.save();mg.clearRect(0,0,236,236);mg.beginPath();mg.arc(R,R,R,0,7);mg.clip();
  const k=miniImg.width/W,px=car.x/S+W/2,py=car.z/S+H/2;mg.fillStyle='#1e3a44';mg.fillRect(0,0,236,236);
- const im=span<200&&MAPS.hi||MAPS.lo||miniImg,q=im.width/W;if(im.width)mg.drawImage(im,(px-span)*q,(py-span)*q,span*2*q,span*2*q,0,0,236,236);
+ const im=span<200&&MAPS.hi||MAPS.lo||miniImg,q=im.width/W;if(im.width)drawClip(mg,im,(px-span)*q,(py-span)*q,span*2*q,span*2*q,0,0,236,236);
  const sc=236/(span*2);const dot=(qx,qy,c,r)=>{let dx=(qx-px)*sc,dy=(qy-py)*sc;const d=Math.hypot(dx,dy);if(d>R-8){dx*=(R-8)/d;dy*=(R-8)/d}mg.beginPath();mg.arc(R+dx,R+dy,r,0,7);mg.fillStyle=c;mg.fill();mg.lineWidth=2;mg.strokeStyle='#111';mg.stroke()};
  if(span<170)miniRoads(px,py,span,sc,R);
  LM.forEach(l=>{if(Math.hypot(l.p[0]-px,l.p[1]-py)<Math.min(span*1.4,900))dot(l.p[0],l.p[1],st.found.includes(l.id)?'#ffc531':'#fff',6)});
@@ -850,11 +855,11 @@ addEventListener('error',e=>{if(e.message&&!window.__err){window.__err=1;crumb('
 const GE={n:0,last:''};function guard(f,a,b){try{return f(a,b)}catch(e){GE.n++;f.__e=(f.__e||0)+1;const m=String(e&&e.message||e)+' @ '+String(e&&e.stack||'').split('\n').slice(1,3).map(q=>q.replace(/.*\//,'').replace(/[)]/g,'')).join(' < ');if(m!==GE.last){GE.last=m;crumb('ERROR '+m);try{localStorage.setItem('tacomaErr',m.slice(0,300))}catch(x){}console.error('guarded',e)}
  if(!Number.isFinite(car.x+car.z+car.h+car.v)){const p=nearestRoad(wx(585),wz(1376));car.x=p?p[0]:0;car.z=p?p[1]:0;car.h=p?p[2]:0;car.v=0;camInit=false}}}
 function frame(t){window.__fr++;requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt*ARC.slow)}
-function step(dt){if(!CITY)return;const FLd=window.FL&&FL.load;time+=dt;const open=$('mapO').style.display==='grid'||$('jobO').style.display==='grid';
- if(playing&&maskData&&!open&&!paused&&!FLd){guard(drive,dt);guard(logic,dt);guard(updateTraffic,dt)}
+function step(dt){if(!CITY)return;const FLd=window.FL&&FL.load,PRE=!playing&&!FLd&&window.FL&&FL.pre&&FL.pre();time+=dt;const open=$('mapO').style.display==='grid'||$('jobO').style.display==='grid';
+ if(playing&&maskData&&!open&&!paused&&!FLd){let held=false;try{held=!!(EXT.hold&&EXT.hold(dt))}catch(e){EXT.hold=null}if(!held){guard(drive,dt);guard(logic,dt)}guard(updateTraffic,dt)}
  if(CITY){const L=playing&&!open&&!paused&&!FLd;for(const f of EXT.step)guard(f,dt,L)}
- // the title is a picture and buttons. Nothing of the city is built, moved or drawn behind it, so the phone is free to notice every tap
- if(!playing){if(!window.__nr&&window.stage)stage(dt);return}
+ // the title is a picture and buttons. While nobody is touching it, the streets around your car are got ready a sliver at a time; any touch stops that at once
+ if(!playing){if(!window.__nr&&window.stage)stage(dt);if(!PRE)return}
  const u=carG.userData;const cyy=hAt(car.x,car.z),sf=Math.sin(car.h)*2.3,cf=-Math.cos(car.h)*2.3;carG.position.set(car.x,cyy+.31+(car.air||0),car.z);carG.rotation.y=-car.h;{const q=Math.atan2(hAt(car.x+sf,car.z+cf)-hAt(car.x-sf,car.z-cf),4.6);car.tp=car.tp===undefined||!playing||!ARC.on()?q:car.tp+((car.air>.05?clamp(car.vy*.028,-.3,.3):q)-car.tp)*Math.min(1,dt*(car.air>.05?4:20));carG.rotation.x=car.tp}motion(dt,u);
  u.wheels.forEach(w=>w.rotation.x-=car.v*dt/u.wr);u.pivots.forEach(p=>p.rotation.y=-MO.st);u.br.color.setHex(car.braking?0xff2a2a:env.night>.9?0xb01818:0x7a0d0d);
  cam(dt);const here=playing||window.FL&&FL.at,fxp=here?car.x:wx(410),fzp=here?car.z:wz(1215);tilePump(FLd?3:1);updateTrees(fxp,fzp);updateHouses(fxp,fzp);if(maskData&&(acc===0||true))updateTiles(fxp,fzp);
@@ -869,7 +874,7 @@ function step(dt){if(!CITY)return;const FLd=window.FL&&FL.load;time+=dt;const op
   tireG.gain.value=on*Math.min(.05,v*.0009)*(env.wet?1.6:1);rainSG.gain.value=on&&env.wet?.035:0;radio()}
  if((acc+=dt)>.1){acc=0;if(playing)drawMini()}
  if(playing&&(saveT+=dt)>4){saveT=0;save()}
- if(!window.__nr){if(window.stage&&stage(dt))return;if(FLd&&guard(FL.title))return;renderer.render(scene,camera);EXT.after&&EXT.after()}}
+ if(!window.__nr){if(!PRE&&window.stage&&stage(dt))return;if((FLd||PRE)&&guard(FL.title))return;renderer.render(scene,camera);EXT.after&&EXT.after()}}
 
 /* ---------- photo boards beside each landmark ---------- */
 const onRail=(x,z,w)=>REAL.rail.some(r=>{const x1=wx(r[0]),z1=wz(r[1]),dx=wx(r[2])-x1,dz=wz(r[3])-z1,t=clamp(((x-x1)*dx+(z-z1)*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-x1-dx*t,z-z1-dz*t)<w});
@@ -881,6 +886,7 @@ function addBoards(){const tl=new THREE.TextureLoader();LM.forEach(l=>{if(l.nu){
  box(g,33.4,19.4,.6,0x3b2a1a,0,5.3,0);box(g,1.2,6,1.2,0x3b2a1a,-12,0,0);box(g,1.2,6,1.2,0x3b2a1a,12,0,0);scene.add(g);const c=Math.cos(g.rotation.y),n=Math.sin(g.rotation.y);[-12,12].forEach(o=>postPut(postG,bx+o*c,bz-o*n,.8,'board'))})}
 
 /* ---------- loading ---------- */
+function dropArr(){this.array=null}
 const LD={n:0,d:0,part:0};
 function loadImg(src){LD.n++;return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{LD.d++;ok(i)};i.onerror=()=>no(new Error(src));i.src=src})}
 const J=u=>{LD.n++;return fetch(u).then(r=>r.json()).then(v=>{LD.d++;return v})};

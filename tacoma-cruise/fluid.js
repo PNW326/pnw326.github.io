@@ -26,28 +26,31 @@ const FL=window.FL={at:false,ready:false,sharp:false,k2:0,safe:false,t0:0,seen:n
  let kinds=null;const KN=new Set();const kindOf=o=>[].concat(o.material).map(m=>[m.type,!!m.map,!!m.emissiveMap,!!m.alphaMap,m.alphaTest>0,m.vertexColors,m.side,m.flatShading,m.fog,m.premultipliedAlpha,m.sizeAttenuation,!!o.isInstancedMesh,!!o.instanceColor,!!o.receiveShadow,String(m.onBeforeCompile).length,m.fragmentShader&&m.fragmentShader.length].join()).join('|');
  const allKinds=()=>{const L=[];scene.traverse(o=>{if(!o.material||o.isLight)return;const k=kindOf(o);if(KN.has(k))return;KN.add(k);L.push(o)});return L};
  // pictures that anything within view distance will ask for and the chip does not have yet
- const owed=()=>{const T=new Set(),add=t=>{if(t&&t.isTexture&&!t.isRenderTargetTexture&&t.version>0&&t.image&&(t.image.width||t.image.data)&&renderer.properties.get(t).__version!==t.version)T.add(t)};
+ const owed=()=>{const T=new Set(),add=t=>{if(t&&t.isTexture&&!t.lazy&&!t.isRenderTargetTexture&&t.version>0&&t.image&&(t.image.width||t.image.data)&&renderer.properties.get(t).__version!==t.version)T.add(t)};
   scene.children.forEach(o=>{if(!o.visible&&!o.isGroup)return;const p=o.position;if((p.x||p.z)&&Math.hypot(p.x-car.x,p.z-car.z)>2600)return;o.traverse(q=>{if(!q.material)return;[].concat(q.material).forEach(m=>{add(m.map);add(m.emissiveMap);add(m.alphaMap);if(m.uniforms)for(const k in m.uniforms)add(m.uniforms[k].value)})})});return[...T]};
  let P=null;
  const count=()=>[renderer.info.programs.length,renderer.info.memory.textures,renderer.info.memory.geometries];
  /* the loading screen. It comes up on the first start, does all the heavy work while nothing else is asked of the phone, and then lets you drive.
     called once a frame while it is up; true = the city itself is not drawn yet */
- FL.title=()=>{const t=performance.now(),left=()=>performance.now()-t<22;if(!L)L=lights();if(!Q.length&&--scan<=0){Q=fresh();scan=5;FL.n+=Q.length}
+ FL.title=()=>{const t=performance.now(),lim=FL.load?22:8,left=()=>performance.now()-t<lim;if(!L)L=lights();if(!Q.length&&--scan<=0){Q=fresh();scan=5;FL.n+=Q.length}
   const a=count();while(Q.length&&left()){one(Q.shift());const b=count();if(b[0]>a[0]+1||b[1]>a[1]+2)break}
   if(!Q.length&&!TILEQ.length&&LATE.done){if(!P||!P.length&&scan===4)P=owed();let px=0;while(P.length&&px<3e6&&left()){const t2=P.shift(),im=t2.image;px+=im.width*im.height;renderer.initTexture(t2)}}
   while(VP.ready&&EARLY.length&&!Q.length&&left())EARLY.shift()();
   if(!EARLY.length&&LATE.done&&!Q.length&&!TILEQ.length){if(!kinds)kinds=allKinds();const n3=renderer.info.programs.length;while(kinds.length&&left()&&renderer.info.programs.length<n3+2)one(kinds.shift(),1)}
   const busy=HS.gen||EARLY.length||!kinds||kinds.length||Q.length||P&&P.length||!P||TILEQ.length||BD.q.length||BD.job||LATE.q.length||LATE.n||!LATE.done||FL.pics;FL.quiet=busy?0:FL.quiet+1;
-  const ms=t-FL.t0,k=(EARLY.length?0:.2)+(kinds?.2+.2*(1-kinds.length/(kinds.n||(kinds.n=Math.max(1,kinds.length)))):0)+(P?.2:0);FL.pc=Math.max(FL.pc||0,Math.min(.98,Math.max(k,ms/20000)));BOOT.pct(.6+.4*FL.pc,ms>12000?'Almost there':'Putting up the houses');
+  const ms=t-FL.t0,k=(EARLY.length?0:.2)+(kinds?.2+.2*(1-kinds.length/(kinds.n||(kinds.n=Math.max(1,kinds.length)))):0)+(P?.2:0);FL.pc=Math.max(FL.pc||0,Math.min(.98,Math.max(k,ms/20000)));if(FL.load)BOOT.pct(.6+.4*FL.pc,ms>12000?'Almost there':'Putting up the houses');
   FL.worst=Math.max(FL.worst,performance.now()-t);
-  if(FL.quiet>4||ms>20000){if(FL.full)done();else{FL.full=1;crumb('first full picture')}return false}return true};
- const done=()=>{if(FL.ready)return;FL.ready=true;FL.load=false;WS.children=[];try{EXT.mirWarm()}catch(e){}camInit=false;crumb('ready');BOOT.pct(1,'Go');requestAnimationFrame(()=>requestAnimationFrame(()=>BOOT.hide()))};
+  if(FL.quiet>4||FL.load&&ms>20000){if(FL.full)done();else{FL.full=1;crumb('first full picture')}return false}return true};
+ const done=()=>{if(FL.ready)return;FL.ready=true;FL.px=car.x;FL.pz=car.z;const was=FL.load;FL.load=false;WS.children=[];try{EXT.mirWarm()}catch(e){}camInit=false;crumb('ready');if(was){BOOT.pct(1,'Go');requestAnimationFrame(()=>requestAnimationFrame(()=>BOOT.hide()))}};
+ // getting ready ahead of time: only on the title, only while it has been left alone for a moment
+ let idleT=0;['pointerdown','touchstart','keydown'].forEach(e=>addEventListener(e,()=>{idleT=performance.now()},{capture:true,passive:true}));
+ FL.pre=()=>FL.at&&!FL.ready&&!FL.safe&&!BOOT.on&&!document.hidden&&$('mapO').style.display!=='grid'&&$('jobO').style.display!=='grid'&&performance.now()-idleT>1200&&performance.now()-FL.t0>500;
  const w=setInterval(()=>{if($('mFree').disabled||!SEGS.length)return;clearInterval(w);
   if(!homeOnce&&!window.__resume){const q=st.own.h.find(q=>q.k===st.homeK);if(q)putCar(...homePos(q))}
   if(st.smooth&&!FL.safe&&!st.lv&&!PHONE)FL.sharp=true;FL.at=true;crumb('building streets · level '+st.lv+' view '+st.view+' · '+gpu.slice(0,60)+' · '+(navigator.deviceMemory||'?')+' GB');FL.t0=performance.now();camInit=false;carG.visible=st.view===3},60);
  const v0=EXT.viewed;EXT.viewed=()=>{v0&&v0();crumb('switched to view '+st.view)};
  // watch the first seconds of driving
- let good=0,fine=0,last=0;const s0=start;start=function(m){crumb('start '+m+' view '+st.view+' car '+st.car);put('go');good=0;last=performance.now();carG.visible=st.view===3;s0(m);if(!FL.ready&&!FL.load){FL.load=true;FL.t0=performance.now();setTimeout(()=>done(),24000);const q={free:'CRUISE',jobs:'JOBS',story:'STORY'}[m]||'GET READY';BOOT.show(q+' · '+(CARS[st.car].s||'').toUpperCase());BOOT.pct(.6,'Putting up the houses')}else if(FL.ready)BOOT.hide();if(FL.safe){FL.safe=false;setTimeout(()=>toast('Lighter graphics are on, because the last start stalled.'),900)}};
+ let good=0,fine=0,last=0;const s0=start;start=function(m){crumb('start '+m+' view '+st.view+' car '+st.car);put('go');good=0;last=performance.now();carG.visible=st.view===3;s0(m);/* starting somewhere else than what was got ready: a short loading screen instead of streets popping in */if(FL.ready&&Math.hypot(car.x-FL.px,car.z-FL.pz)>260){FL.ready=false;FL.full=0;FL.quiet=0}if(!FL.ready&&!FL.load){FL.load=true;FL.t0=performance.now();setTimeout(()=>done(),24000);const q={free:'CRUISE',jobs:'JOBS',story:'STORY'}[m]||'GET READY';BOOT.show(q+' · '+(CARS[st.car].s||'').toUpperCase());BOOT.pct(.6,'Putting up the houses')}else if(FL.ready)BOOT.hide();if(FL.safe){FL.safe=false;setTimeout(()=>toast('Lighter graphics are on, because the last start stalled.'),900)}};
  EXT.step.push((dt,live)=>{if(!live)return;last=performance.now();if(good<10&&(good+=dt)>=10){put('ok');crumb('driving view '+st.view+' level '+st.lv+' car '+st.car)}
   if(!st.smooth&&!st.lv&&DRS.fps>=52){if((fine+=dt)>40){st.smooth=1;save()}}else fine=0});
  /* black box: every pause longer than half a second is written down with where and what, and can be read in Options */

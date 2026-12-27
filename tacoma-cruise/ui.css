@@ -240,3 +240,6 @@ body.menu #flashB,body.menu #homeB,body.photo #flashB,body.photo #homeB,body.hed
 
 /* upright: the roof and its mirror would hang over the road, so only the dashboard is shown and the mirror moves to the top */
 @media (orientation:portrait){#dash img[src$="dash.webp"],#dash img[src$="dash_pickup.webp"]{-webkit-mask-image:linear-gradient(transparent 36%,#000 52%);mask-image:linear-gradient(transparent 36%,#000 52%)}}
+
+/* easy mode: the pedals and the steering pad are bigger still */
+@media (orientation:landscape){body.easy{--k:1.36}}

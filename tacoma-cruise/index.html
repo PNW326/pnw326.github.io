@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tacoma Cruise"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#07150f">
-<script>/* ?car=suv starts a brand new player in the SUV */try{if(/[?&]car=suv/.test(location.search)&&!localStorage.getItem('tacomaCruise1'))localStorage.setItem('tacomaCruise1',JSON.stringify({car:7}))}catch(e){}</script>
+<script>/* ?car=suv starts a brand new player in the SUV, in easy mode */try{if(/[?&]car=suv/.test(location.search)&&!localStorage.getItem('tacomaCruise1'))localStorage.setItem('tacomaCruise1',JSON.stringify({car:7,easy:1,nocop:true,big:true}))}catch(e){}</script>
 
 <meta name="claude:search" content="Tacoma Cruise is a 3D driving game set on real satellite photos of Tacoma, Washington. You drive a green sedan in first or third person, hunt for landmarks like the Narrows Bridge and the Tacoma Dome, run timed deliveries and passenger rides, race checkpoint courses, and buy paint and wheels in a garage. Open-world city driving game with traffic, day, sunset, night and rain, a mini-map and touch controls.">
 <style>
@@ -200,6 +200,7 @@ document.getElementById('title').addEventListener('click',function(e){if(BOOT.wa
 <script src="events.js"></script>
 <script src="custom.js"></script>
 <script src="bigmap.js"></script>
+<script src="plus.js"></script>
 <script src="fluid.js"></script>
 <script src="app.js"></script>
 </body>
