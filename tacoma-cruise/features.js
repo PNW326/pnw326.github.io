@@ -93,12 +93,14 @@ function setAuto(on){if(on&&race){toast('No auto-drive in races.');return}auto=o
 function applyGears(){document.body.classList.toggle('gears',!!st.gears);if(!st.gears)gear='D'}applyGears();
 
 /* auto-drive follows the blue line */
-let autoStuck=0,spinT=0;
+let autoStuck=0,spinT=0,autoBlk=0;
 function autoStep(dt){if(!auto)return;if(inp.gas||inp.brake||inp.eb||Math.abs(inp.steerUser||0)>.15||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight){auto=false;inp.steer=0;toast('You have the wheel.');return}
  if(!route.pts){inp.steer=0;car.v*=Math.max(0,1-dt*2);return}
  const left=route.len-route.at,look=clamp(6+Math.abs(car.v)*.32,6,22),p=ptOnRoute(Math.min(route.len,route.at+look));let a=Math.atan2(p[0]-car.x,-(p[1]-car.z))-car.h;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;
  inp.steer=clamp(a*2.6,-1,1);let want=Math.min(58,limOf(hereSeg)/1.1*(act&&act.t==='tour'?1.6:1.15));const slow=tempCar?.72:1;
  for(let d=6;d<70;d+=8){if(route.at+d+8>=route.len)break;const u=ptOnRoute(route.at+d),v=ptOnRoute(route.at+d+8),w=ptOnRoute(Math.max(0,route.at+d-8));let q=Math.atan2(v[0]-u[0],-(v[1]-u[1]))-Math.atan2(u[0]-w[0],-(u[1]-w[1]));while(q>Math.PI)q-=2*Math.PI;while(q<-Math.PI)q+=2*Math.PI;const c=Math.abs(q);if(c>.25){const vc=clamp(15/c,8,40);want=Math.min(want,Math.sqrt(vc*vc+2*20*Math.max(0,d-8)))}}
+ {/* auto-drive keeps a gap to whoever is ahead in its lane, and a car left sitting in the lane after a bump is cleared away */const sh=Math.sin(car.h),ch=Math.cos(car.h);let lead=null,ld=90;for(const c of traffic){if(!c.g.visible||c.chase||!c.seg&&!c.kn)continue;const dx=c.x-car.x,dz=c.z-car.z,f=dx*sh-dz*ch;if(f>0&&f<ld&&Math.abs(dx*ch+dz*sh)<2.1+f*.03){ld=f;lead=c}}
+  if(lead){const gap=ld-lead.half-3.2,lv=lead.kn?0:Math.max(0,(lead.cv||0)*((lead.hx||0)*sh-(lead.hz||0)*ch));want=Math.min(want,Math.sqrt(lv*lv+2*15*Math.max(0,gap-3.5)));autoBlk=gap<7&&lv<1.5?autoBlk+dt:0;if(autoBlk>(lead.kn?1.6:14)){autoBlk=0;lead.kn=null;lead.kn0=0;lead.yaw=null;respawn(lead)}}else autoBlk=0}
  if(Math.abs(a)>1)want=Math.min(want,8);spinT=Math.abs(a)>.8?spinT+dt:0;if(spinT>2.5)car.h+=a*Math.min(1,dt*1.6);want=Math.min(want*slow,Math.sqrt(9+2*14*Math.max(0,left-8)));if(left<9)want=0;
  car.v+=clamp(want-car.v,-34*dt,17*vehSpec().a*dt);autoStuck=Math.abs(car.v)<.6&&left>30?autoStuck+dt:0;if(autoStuck>2.5){autoStuck=0;/* wedged on a corner: ease back onto the line */const u=ptOnRoute(route.at),w=ptOnRoute(Math.min(route.len,route.at+9));car.x=u[0];car.z=u[1];car.h=Math.atan2(w[0]-u[0],-(w[1]-u[1]));car.v=0;postOff=2;setRoute(navT.x,navT.z)}}
 
@@ -144,7 +146,7 @@ const SEAS=['Summer','Fall','Winter snow','Spring blossoms'];
 const snowG=new THREE.BufferGeometry(),snowN=900,snowP=new Float32Array(snowN*3);for(let i=0;i<snowN;i++)snowP.set([(Math.random()-.5)*90,Math.random()*40,(Math.random()-.5)*90],i*3);snowG.setAttribute('position',new THREE.BufferAttribute(snowP,3));
 const snow=new THREE.Points(snowG,new THREE.PointsMaterial({color:0xffffff,size:.28,transparent:true,opacity:.85,fog:false}));snow.frustumCulled=false;snow.visible=false;scene.add(snow);
 const seaTx={};function setSeason(k){st.season=k;if(k===1||k===2){const n=k===2?'snowg':'leafg';shared.seaT.value=seaTx[n]||(seaTx[n]=tile('art/'+n+'.jpg'))}seasonTrees(k);shared.season.value=k===3?0:k;tCx=hCx=1e9;snow.visible=k===2;HS.snow.value=k===2?1:0;paintMats.forEach(m=>{m.emissive=new THREE.Color(k===2?0x2c2f33:0)})}
-EXT.loaded.push(()=>setSeason(st.season));
+const calSeason=()=>[2,2,3,3,3,0,0,0,1,1,1,2][new Date().getMonth()];EXT.loaded.push(()=>setSeason(st.cal?calSeason():st.season));
 EXT.step.push((dt)=>{if(!snow.visible)return;const cp=camera.position;snow.position.set(cp.x,cp.y-12,cp.z);const a=snowG.attributes.position;for(let i=0;i<snowN;i++){let y=a.array[i*3+1]-5*dt;if(y<0)y+=40;a.array[i*3+1]=y;a.array[i*3]+=Math.sin(time+i)*dt*.8}a.needsUpdate=true});
 
 /* ---------- night lights on the bridge, port and landmarks ---------- */
@@ -233,7 +235,7 @@ EXT.menu.push(()=>{const F=$('fun');F.innerHTML='';if(act)F.appendChild(row('<b>
  F.appendChild(row('<b>City tour</b><br><small>All '+LM.length+' landmarks, with the story of each. AUTO drives for you.</small>','Start',startTour));busRoutes().forEach((r,k)=>F.appendChild(row('<b>Bus '+r.n+'</b><br><small>To '+r.to+', '+r.s.length+' real stops. Fares are yours.</small>','Start',()=>startBus(k))));F.appendChild(row('<b>Haul a container</b><br><small>From the Port, against the clock</small>','Start',startHaul));
  const h=document.createElement('h4');h.textContent='Parking';F.appendChild(h);PARKS.forEach(p=>F.appendChild(row('<b>'+p.n+'</b><br><small>'+p.d+' · best '+(st.park[p.id]?st.park[p.id].toFixed(1)+' s':'none yet')+'</small>','Park',()=>startPark(p))));
  const Z=$('settings'),add=(a,b,c,d)=>Z.insertBefore(row(a,b,c,d),Z.children[1]||null);
- add('<b>Season</b>',SEAS[st.season],()=>{setSeason((st.season+1)%4);save();drawMenu()});add('<b>Gear shifter</b><br><small>Park, reverse and drive on a button by the limit sign</small>',st.gears?'On':'Off',()=>{st.gears=!st.gears;applyGears();save();drawMenu()},st.gears);
+ add('<b>Season</b>'+(st.cal?'<br><small>Follows the real calendar</small>':''),st.cal?'Calendar: '+SEAS[st.season]:SEAS[st.season],()=>{if(st.cal){st.cal=0;setSeason(0)}else if(st.season===3){st.cal=1;setSeason(calSeason())}else setSeason(st.season+1);save();drawMenu()},!!st.cal);add('<b>Gear shifter</b><br><small>Park, reverse and drive on a button by the limit sign</small>',st.gears?'On':'Off',()=>{st.gears=!st.gears;applyGears();save();drawMenu()},st.gears);
  add('<b>Extra-sharp streets</b><br><small>Closest satellite pictures downtown, North End, 6th Ave and the bridge</small>',st.mid?'Off':'On',()=>{st.mid=!st.mid;save();drawMenu()},!st.mid);
  if(tiltOK||INAPP||IOS)add('<b>Tilt steering</b><br><small>Steer by tilting the phone</small>',st.tilt?'On':'Off',()=>{st.tilt=!st.tilt;inp.steer=0;save();drawMenu()},st.tilt);
  Z.appendChild(row('<b>Police</b>',st.nocop?'Off':'On',()=>{st.nocop=!st.nocop;save();drawMenu()},!st.nocop))});

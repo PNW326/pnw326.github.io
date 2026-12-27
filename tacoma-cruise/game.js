@@ -123,15 +123,18 @@ const casts=m=>{m.castShadow=true;if(m.material.alphaTest)m.customDepthMaterial=
 const headL=new THREE.PointLight(0xfff0c8,0,62,2);scene.add(headL);
 
 const skyTex=new THREE.TextureLoader().load('art/sky.jpg');skyTex.wrapS=THREE.MirroredRepeatWrapping;skyTex.minFilter=THREE.LinearFilter;skyTex.generateMipmaps=false;
-const skyU={map:{value:skyTex},fogColor:{value:FOG},tint:{value:new THREE.Vector3(1,1,1)},flatC:{value:new THREE.Color(0x9aa4ac)},flatMix:{value:0},mu:{value:.507},hz:{value:.135}};
+const skyU={map:{value:skyTex},fogColor:{value:FOG},tint:{value:new THREE.Vector3(1,1,1)},flatC:{value:new THREE.Color(0x9aa4ac)},flatMix:{value:0},mu:{value:.507},hz:{value:.135},mz:{value:2.2}};
 const SKYS={sky:[skyTex,.507,.135]};
-function setSky(n){if(!SKYS[n]){const t=new THREE.TextureLoader().load('art/'+n+'.jpg');t.wrapS=THREE.MirroredRepeatWrapping;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;SKYS[n]=[t,.497,n==='sky_night'?.1:n==='sky_fog'?.3:.128]}const k=SKYS[n];skyU.map.value=k[0];skyU.mu.value=k[1];skyU.hz.value=k[2]}
+function setSky(n){if(!SKYS[n]){const t=new THREE.TextureLoader().load('art/'+n+'.jpg');t.wrapS=THREE.MirroredRepeatWrapping;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;SKYS[n]=[t,.497,n==='sky_night'?.1:n==='sky_fog'?.3:.128]}const k=SKYS[n];skyU.map.value=k[0];skyU.mu.value=k[1];skyU.hz.value=k[2];skyU.mz.value=n==='sky'?2.2:1}
 const sky=new THREE.Mesh(new THREE.SphereGeometry(10000,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
  vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform sampler2D map;uniform vec3 fogColor,tint,flatC;uniform float flatMix,mu,hz;varying vec3 d;void main(){vec3 n=normalize(d);float az=atan(n.x,-n.z);float el=asin(clamp(n.y,-1.,1.));
+ fragmentShader:`uniform sampler2D map;uniform vec3 fogColor,tint,flatC;uniform float flatMix,mu,hz,mz;varying vec3 d;void main(){vec3 n=normalize(d);float az=atan(n.x,-n.z);float el=asin(clamp(n.y,-1.,1.));
  float a=mod(az-2.264+3.14159,6.28318)-3.14159,A=abs(a)/3.14159;float v=clamp(hz+el/.62,.01,.995);
- vec3 c=texture2D(map,vec2(clamp(mu+a/3.14159,.004,.996),v)).rgb,bk=texture2D(map,vec2(.05+(1.-A)*.5,v)).rgb;c=mix(c,bk,smoothstep(.33,.47,A))*tint;c=mix(c,flatC,flatMix);
- c=mix(fogColor,c,smoothstep(-.01,.06,el));gl_FragColor=vec4(c,1.);}`}));
+ // on a clear day the mountain stands taller and sharper than the hazy photo has it
+ float w=mz>1.01?smoothstep(.78,.52,abs(a))*smoothstep(.32,.19,el):0.;vec2 uv=vec2(clamp(mu+a/3.14159,.004,.996),v);vec3 c=texture2D(map,uv).rgb;
+ if(w>0.){vec2 uz=vec2(mu+a/3.14159/1.8,hz+(v-hz)/mz);vec3 m=texture2D(map,uz).rgb,sk=texture2D(map,vec2(uz.x+.22,uz.y)).rgb;float k=smoothstep(.015,.09,m.r-sk.r);m=mix(m,clamp(m+(m-sk)*1.3,0.,1.),k);c=mix(c,m,w);}
+ vec3 bk=texture2D(map,vec2(.05+(1.-A)*.5,v)).rgb;c=mix(c,bk,smoothstep(.33,.47,A))*tint;c=mix(c,flatC,flatMix);
+ c=mix(fogColor,c,smoothstep(-.01,mix(.06,.012,w),el));gl_FragColor=vec4(c,1.);}`}));
 sky.renderOrder=-2;scene.add(sky);
 
 /* ---------- ground: base photo everywhere, sharp close-up tiles near the car ---------- */
@@ -507,8 +510,8 @@ function buildGraph(){const EP=new Map();
  for(const list of SG.values())for(let p=0;p<list.length;p++){const a=list[p];for(let q=p+1;q<list.length;q++){const b=list[q],key=a.i<b.i?a.i*20000+b.i:b.i*20000+a.i;if(seen.has(key))continue;seen.add(key);
   const ax=a.x2-a.x1,az=a.z2-a.z1,bx=b.x2-b.x1,bz=b.z2-b.z1,den=ax*bz-az*bx;if(Math.abs(den)<1e-3)continue;
   const t=((b.x1-a.x1)*bz-(b.z1-a.z1)*bx)/den,u=((b.x1-a.x1)*az-(b.z1-a.z1)*ax)/den,ea=2/a.len,eb=2/b.len;
-  if(t<-ea||t>1+ea||u<-eb||u>1+eb||a.rid===b.rid)continue;if((a.k===2||b.k===2)&&Math.min(t,1-t)*a.len>4&&Math.min(u,1-u)*b.len>4)continue;const cxx=a.x1+ax*t,czz=a.z1+az*t,sig=a.nm!==b.nm&&!!sigNear(cxx,czz),ph=(a.i*7+b.i*13)%2;
-  a.cross.push({t:clamp(t,0,1),o:b,to:clamp(u,0,1),sig,g:ph});b.cross.push({t:clamp(u,0,1),o:a,to:clamp(t,0,1),sig,g:1-ph})}}
+  if(t<-ea||t>1+ea||u<-eb||u>1+eb||a.rid===b.rid)continue;if((a.k===2||b.k===2)&&Math.min(t,1-t)*a.len>4&&Math.min(u,1-u)*b.len>4)continue;const cxx=a.x1+ax*t,czz=a.z1+az*t,sig=a.nm!==b.nm&&!!sigNear(cxx,czz),/* one phase for the whole junction: the more east-west street goes first (a coin toss per pair of streets left some corners red for ever) */ew=q=>Math.abs(q.x2-q.x1)>=Math.abs(q.z2-q.z1)?0:1,ph=ew(a);
+  a.cross.push({t:clamp(t,0,1),o:b,to:clamp(u,0,1),sig,g:ph});b.cross.push({t:clamp(u,0,1),o:a,to:clamp(t,0,1),sig,g:ew(b)})}}
  SEGS.forEach(s=>s.cross.sort((p,q)=>p.t-q.t))}
 // how far a spot is from the nearest road edge; below zero means it is on the pavement
 const HW=s=>s.k===2?6.5:s.k?(s.ow?5:7):(s.ow?3.75:4.25);
