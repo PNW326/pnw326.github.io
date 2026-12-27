@@ -4,8 +4,8 @@
 # Uses the saved read-only key, so there is nothing to paste. Backs up the page settings first; the dashboard's Restore can also undo it.
 set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; ST="$MD/market-plus/state"
-REPO=PNW326/zachs-market; COMMIT=e6d9e64294e88bfee16f8b2470a970a3f2d6c545
-GID=puget-sound-derby; SHA=d1d5516f734baeebb7b4995e6a323092fc96e031a09c5fcff6a951e3abe10088
+REPO=PNW326/zachs-market; COMMIT=e5f82551701873e751216efeb5d5b1b221504487
+GID=puget-sound-derby; SHA=67f6df791f714eba8c94ab9e8cda3c254fb14bd7a58092a1cac8a37f16668599
 BLURB="Salmon on Puget Sound, steelhead on the Puyallup, bass on three lakes. Fish, drive the boat, row the rapids, fly a seaplane and race the crew, all around Tacoma."
 say(){ printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 die(){ printf '\n\033[1;31m%s\033[0m\n' "$*"; exit 1; }
