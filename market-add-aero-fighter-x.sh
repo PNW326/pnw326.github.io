@@ -7,8 +7,8 @@
 set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; ST="$MD/market-plus/state"
 RAW=https://raw.githubusercontent.com/PNW326/pnw326.github.io/e5c335fd7c95bb29da1588fcd109d2f9774c947b
-REPO=PNW326/aero-controls-knockout; ASSET=956574745
-FILE=AeroFighterX.apk; SIZE=51432902; SHA=600be838d3dd86e843afd170259d7e9d63c2bc7d73bd906b7861110cb9e7a7bd
+REPO=PNW326/aero-controls-knockout; ASSET=956897458
+FILE=AeroFighterX.apk; SIZE=60809934; SHA=1196b10915cac0472b3be36a7af7e8702e13027d1386a66c27451fd55cc03d3d
 LINE="PNW326/aero-controls-knockout|AeroFighterX.apk|AeroFighterX.apk"
 CONF=/etc/zachsapps/autosync.conf; BIN=/usr/local/bin/zachsapps-autosync; LOG=/var/log/zachsapps-autosync.log
 say(){ printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
@@ -22,7 +22,7 @@ if docker exec "$C" python3 -c 'import sys;sys.path.insert(0,"/app");from common
   say "Aero Fighter X is already on the market"; ADDED=0
   if [ -x "$BIN" ]; then echo "  getting the newest build first (a minute or two)..."; $BIN 2>&1 | tee -a "$LOG" | grep -i "AeroFighterX" | sed 's/^/  /'; fi
 else
-  say "1. Getting Aero Fighter X (51 MB)"
+  say "1. Getting Aero Fighter X (61 MB)"
   KEY=$(cat /etc/zachsapps/github-read.key 2>/dev/null) || die "No saved GitHub key found. Nothing was changed."
   curl -fsSL -H "Authorization: Bearer $KEY" -H "Accept: application/octet-stream" -o "$W/$FILE" "https://api.github.com/repos/$REPO/releases/assets/$ASSET" || { unset KEY; die "Couldn't download the game. Nothing was changed."; }
   unset KEY
@@ -66,7 +66,7 @@ else
 fi
 
 say "5. Putting the trailer and screenshots on its page"
-MREPO=PNW326/zachs-market; MCOMMIT=e112a20238825d8cd745240bdf49a7c78ec4c27e; GID=aero-fighter-x
+MREPO=PNW326/zachs-market; MCOMMIT=932a65427072a272618e46b0f1de9d0492801b75; GID=aero-fighter-x
 TSHA=6149b879e3778bfb64e4dd7c222db5b597ba84bfb8f86c3838d7e79923830204; MEDIA=no
 KEY=$(cat /etc/zachsapps/github-read.key 2>/dev/null)
 if curl -fsSL -H "Authorization: Bearer $KEY" -o "$W/code.tgz" "https://api.github.com/repos/$MREPO/tarball/$MCOMMIT" && mkdir -p "$W/src" && tar -xzf "$W/code.tgz" -C "$W/src" --strip-components=1 \
