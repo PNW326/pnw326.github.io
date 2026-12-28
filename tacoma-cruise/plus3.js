@@ -19,8 +19,8 @@ function rtMesh(k){if(RT.m[k])return RT.m[k];const fir_=k==='fir'||k==='cedar'||
 function rtOK(i,x,z,s,con){const v=RT.st[i];if(v)return v===1;let ok=!(isRoad(x,z)||roadGap(x,z)<.9+Math.min(1.2,s*.5)||hitBuilding(x,z)||hitLM(x,z)||onSite(x,z)||onPad(x,z)||isWater(x,z)||EXT.keep&&EXT.keep(x,z));if(ok)for(let k=0;k<4&&ok;k++){const a=k*1.571;if(hitBuilding(x+Math.cos(a)*(.8+s),z+Math.sin(a)*(.8+s)))ok=false}RT.st[i]=ok?1:2;return ok}
 const updateTrees0=updateTrees;
 updateTrees=function(x,z){if(!RT.ok)return updateTrees0(x,z);if(!maskData)return;const full=Math.hypot(x-tCx,z-tCz)>=70;if(!full&&Math.hypot(x-RT.nx,z-RT.nz)<22)return;
- if(full){tCx=x;tCz=z;treeG.clear();const R=st.slow?300:[560,500,420,340][st.lv|0]||420,px=x/5+W/2,pz=z/5+H/2,r=R/5,V=[];
-  for(let cy=Math.max(0,Math.floor((pz-r)/32));cy<=Math.min(RT.h-1,Math.floor((pz+r)/32));cy++)for(let cx=Math.max(0,Math.floor((px-r)/32));cx<=Math.min(RT.w-1,Math.floor((px+r)/32));cx++){const c=cy*RT.w+cx;for(let i=RT.o[c];i<RT.o[c+1];i++){const b=i*3,X=(cx*32+RT.b[b]/8-W/2)*5,Z=(cy*32+RT.b[b+1]/8-H/2)*5,d=Math.hypot(X-x,Z-z);if(d>R)continue;
+ if(full){tCx=x;tCz=z;treeG.clear();const R=st.slow?300:[560,500,420,340][st.lv|0]||420,px=x/5+W/2,pz=z/5+HO,r=R/5,V=[];
+  for(let cy=Math.max(0,Math.floor((pz-r)/32));cy<=Math.min(RT.h-1,Math.floor((pz+r)/32));cy++)for(let cx=Math.max(0,Math.floor((px-r)/32));cx<=Math.min(RT.w-1,Math.floor((px+r)/32));cx++){const c=cy*RT.w+cx;for(let i=RT.o[c];i<RT.o[c+1];i++){const b=i*3,X=(cx*32+RT.b[b]/8-W/2)*5,Z=(cy*32+RT.b[b+1]/8-HO)*5,d=Math.hypot(X-x,Z-z);if(d>R)continue;
     // far off, thick woods are drawn with fewer trees
     if(d>190&&hash(i,1)>1-(d-190)/(R-190)*.62)continue;const v=RT.b[b+2],con=(v>>7)||(X>PDX[0]&&X<PDX[1]&&Z>PDX[2]&&Z<PDX[3]&&hash(i,7)<.68?1:0)/* Point Defiance is old fir and cedar forest; the summer photo shows many of them as plain green crowns */,rr=(v&127)/20+2,s=con?clamp(rr/3.7,.5,1.75):clamp(rr/5.3,.42,1.35);if(!rtOK(i,X,Z,s,con))continue;V.push([d,X,Z,s,con,i]);if(d<240)postPut(treeG,X,Z,.2+s*.24,'tree')}}
   V.sort((a,b)=>a[0]-b[0]);RT.V=V;shAt=null}

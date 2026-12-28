@@ -69,10 +69,10 @@ const camS=cam;cam=function(dt){camS(dt);if(shake>.004&&!camOverride){camera.pos
 let ADG=null;J('addr.json').then(d=>{ADG=d}).catch(()=>{});
 // k: E for streets running east-west, N and S for avenues north and south of Division
 const adrAt=(k,px,pz)=>{const G=ADG;if(!G)return k==='E'?10950-6.3*px:k==='S'?4.77*pz-6036:9587-6.08*pz;const n=G.w,m=G.E.length/n,x=clamp((px-G.x0)/G.d,0,n-1.001),z=clamp((pz-G.z0)/G.d,0,m-1.001),i=x|0,j=z|0,u=x-i,v=z-j,A=G[k],q=j*n+i;return(A[q]*(1-u)+A[q+1]*u)*(1-v)+(A[q+n]*(1-u)+A[q+n+1]*u)*v};
-function numAt(s,x,z){const px=x/S+W/2,pz=z/S+H/2,ew=Math.abs(s.x2-s.x1)>Math.abs(s.z2-s.z1);let n=adrAt(ew?'E':/^North /.test(s.nm)||(!/^(South|East) /.test(s.nm)&&pz<1425)?'N':'S',px,pz);return[Math.max(100,n),ew]}
+function numAt(s,x,z){const px=x/S+W/2,pz=z/S+HO,ew=Math.abs(s.x2-s.x1)>Math.abs(s.z2-s.z1);let n=adrAt(ew?'E':/^North /.test(s.nm)||(!/^(South|East) /.test(s.nm)&&pz<1425)?'N':'S',px,pz);return[Math.max(100,n),ew]}
 function addrOf(o){if(o.ad)return o.ad;let b=null,bd=1e9;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const s of SG.get((Math.floor(o.x/SGC)+i)+','+(Math.floor(o.z/SGC)+j))||[]){if(!s.nm||s.k===2)continue;const t=projT(s,o.x,o.z),X=s.x1+(s.x2-s.x1)*t,Z=s.z1+(s.z2-s.z1)*t,d=Math.hypot(X-o.x,Z-o.z);if(d<bd){bd=d;b=[s,X,Z]}}
  if(!b||bd>75)return null;const [s,X,Z]=b,[n,ew]=numAt(s,o.x,o.z),side=ew?(o.z>Z?1:0):(o.x>X?1:0);return o.ad={n:(Math.round(n/2)*2+side)+' '+shortName(s.nm),x:X,z:Z,s,o}}
-const HOMES=[];EXT.loaded.push(()=>HS.cn.forEach(l=>l.forEach(o=>{if(o.w>0&&o.h>2.85&&o.w*o.d>=55){const x=o.x/S+W/2,z=o.z/S+H/2;if(x>700&&x<1900&&z>620&&z<1850)HOMES.push(o)}})));
+const HOMES=[];EXT.loaded.push(()=>HS.cn.forEach(l=>l.forEach(o=>{if(o.w>0&&o.h>2.85&&o.w*o.d>=55){const x=o.x/S+W/2,z=o.z/S+HO;if(x>700&&x<1900&&z>620&&z<2880&&(z<1850||x>520))HOMES.push(o)}})));
 const homesNear=(x,z,a,b)=>HOMES.filter(o=>{const d=Math.hypot(o.x-x,o.z-z);return d>a&&d<b});
 const FULL={n:'north',s:'south',e:'east',w:'west',st:'street',ave:'avenue',av:'avenue',dr:'drive',blvd:'boulevard',rd:'road',pl:'place',ct:'court',ln:'lane',hwy:'highway',wy:'way'};
 function findAddr(t){const m=String(t).toLowerCase().replace(/[.,#]/g,' ').replace(/\btacoma\b.*$/,'').trim().match(/^(\d{1,5})\s+(.+)$/);if(!m)return{e:'Type a number and a street, like 2603 N 26th St.'};

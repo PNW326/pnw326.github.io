@@ -6,13 +6,13 @@ const BM={z:1,x:W/2,y:H/2,P:new Map(),pick:null,max:16,raf:0};
  const css=document.createElement('style');css.textContent='#bmW{position:relative;align-self:start;min-width:0}#bigmap{touch-action:none;cursor:grab}#bmB{position:sticky;float:right;top:8px;height:0;margin-right:10px;z-index:2}#bmB button{display:block;width:44px;height:44px;margin-bottom:6px;border-radius:11px;border:2px solid #000;background:#14231df2;color:#fff;font:700 24px/1 Helvetica,Arial,sans-serif;padding:0}#bmB button:active{background:#ffc531;color:#111}#bmP{position:absolute;display:none;align-items:center;gap:9px;transform:translate(-50%,-100%);background:#0c1511f5;border:2px solid #ffc531;border-radius:11px;padding:5px 6px 5px 11px;font-size:14px;line-height:1.15;font-weight:700;max-width:78%;width:max-content;z-index:3}#bmP.on{display:flex}#bmP .btn{flex:none;margin:0}';document.head.appendChild(css);
  // the buttons go first so they can stay in sight while the page scrolls
  box.prepend($('bmB'));c.style.display='block';
- const sc=()=>K0*BM.z,X=v=>(v/S+W/2-BM.x)*sc()+CW/2,Y=v=>(v/S+H/2-BM.y)*sc()+CH/2;
+ const sc=()=>K0*BM.z,X=v=>(v/S+W/2-BM.x)*sc()+CW/2,Y=v=>(v/S+HO-BM.y)*sc()+CH/2;
  const fit=()=>{BM.z=clamp(BM.z,1,BM.max);const hw=W/2/BM.z,hh=H/2/BM.z;BM.x=clamp(BM.x,hw,W-hw);BM.y=clamp(BM.y,hh,H-hh)};
  const HOT=[];
  function draw(){fit();const z=BM.z,k=sc(),hw=CW/2/k,hh=CH/2/k,big=Math.min(2.2,1+(z-1)*.14),F=clamp(CW/(c.clientWidth||CW),1,3.2);HOT.length=0;g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#1e3a44';g.fillRect(0,0,CW,CH);
   const im=z>1.25&&MAPS.hi||MAPS.lo||miniImg,q=im.width/W;if(im.width)drawClip(g,im,(BM.x-hw)*q,(BM.y-hh)*q,hw*2*q,hh*2*q,0,0,CW,CH);
   const vis=(x,y,m)=>x>-m&&y>-m&&x<CW+m&&y<CH+m;
-  if(z>3){const x0=(BM.x-W/2)*S,z0=(BM.y-H/2)*S,rx=hw*S,rz=hh*S,L=SEGS.filter(s=>s.k!==2&&Math.abs(s.mx-x0)<rx+s.len/2&&Math.abs(s.mz-z0)<rz+s.len/2);g.globalAlpha=clamp((z-3)/1.5,0,1);g.lineCap='round';
+  if(z>3){const x0=(BM.x-W/2)*S,z0=(BM.y-HO)*S,rx=hw*S,rz=hh*S,L=SEGS.filter(s=>s.k!==2&&Math.abs(s.mx-x0)<rx+s.len/2&&Math.abs(s.mz-z0)<rz+s.len/2);g.globalAlpha=clamp((z-3)/1.5,0,1);g.lineCap='round';
    for(const [col,e] of[['#20262b',3],['#dfe4e6',0]])for(const b of[0,1]){g.strokeStyle=e?col:b?'#ffd977':col;g.lineWidth=(b?13:7.5)/S*k+e;g.beginPath();for(const s of L)if(!!s.k==b){g.moveTo(X(s.x1),Y(s.z1));g.lineTo(X(s.x2),Y(s.z2))}g.stroke()}
    if(z>5){const N=new Map();for(const s of L){if(!s.nm)continue;const x=X(s.mx),y=Y(s.mz);if(!vis(x,y,-50))continue;const o=N.get(s.nm);const w=s.len*(s.k?2:1)-Math.hypot(x-CW/2,y-CH/2)*.05;if(!o||w>o[1])N.set(s.nm,[s,w])}
     g.font='bold '+Math.round(10*F)+'px Helvetica,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=2.2*F;g.strokeStyle='#fff';g.fillStyle='#14181b';const put=[];
@@ -50,7 +50,7 @@ const BM={z:1,x:W/2,y:H/2,P:new Map(),pick:null,max:16,raf:0};
   else BM.pick=null;
   if(BM.pick){const e=$('bmP').firstChild;e.textContent=BM.pick.n;const m=document.createElement('small');m.style.cssText='display:block;font-weight:400;opacity:.8';m.textContent=BM.pick.sub+' · '+MI(Math.hypot(BM.pick.x-car.x,BM.pick.z-car.z)).toFixed(1)+' mi';e.appendChild(m)}place()}
  $('bmP').lastChild.onclick=()=>{const p=BM.pick;if(!p)return;BM.pick=null;if(!playing)start('free');if(act)endAct();race=null;job=null;const s=nearestSeg(p.x,p.z),t=projT(s,p.x,p.z);guide={n:p.n,addr:p.sub==='Drive here'?'street':'map',x:s.x1+(s.x2-s.x1)*t,z:s.z1+(s.z2-s.z1)*t};placeTgt();closeSheet();toast('Follow the blue line to '+p.n+'.')};
- const B=$('bmB').children;B[0].onclick=()=>zoomAt(BM.z*1.8,CW/2,CH/2);B[1].onclick=()=>zoomAt(BM.z/1.8,CW/2,CH/2);B[2].onclick=()=>{BM.z=Math.max(BM.z,6);BM.x=car.x/S+W/2;BM.y=car.z/S+H/2;soon()};
+ const B=$('bmB').children;B[0].onclick=()=>zoomAt(BM.z*1.8,CW/2,CH/2);B[1].onclick=()=>zoomAt(BM.z/1.8,CW/2,CH/2);B[2].onclick=()=>{BM.z=Math.max(BM.z,6);BM.x=car.x/S+W/2;BM.y=car.z/S+HO;soon()};
  const dm=drawMenu;drawMenu=function(){dm();draw()};miniImg.addEventListener('load',()=>{if($('mapO').style.display==='grid')draw()});
  new MutationObserver(()=>{if($('mapO').style.display!=='grid'){BM.pick=null;BM.P.clear()}}).observe($('mapO'),{attributes:true,attributeFilter:['style']});
 })();

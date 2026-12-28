@@ -53,7 +53,7 @@ const SKIN=[0xf1c9a5,0xd9a57b,0xa6754f,0x6b4a35],CLOTH=[0x2d6fb0,0xb23a2e,0x2f8a
 const WALKERS=[[.342,1.8],[.297,1.7],[.312,1.8],[.296,1.68],[.34,1.76],[.283,1.78]].map((q,k)=>({g:cutG(q[0]*q[1]*1.08,q[1]*1.08),m:cutM('walk'+k),b:cutM('walkb'+k)}));let pedN=0;
 function pedModel(){const w=WALKERS[pedN++%6],g=new THREE.Group();g.add(new THREE.Mesh(w.g,w.m));const bk=new THREE.Mesh(w.g,w.b);bk.visible=false;g.add(bk);const sh=new THREE.Mesh(new THREE.CircleGeometry(.34,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));sh.position.y=.31;sh.renderOrder=3;g.add(sh);g.visible=false;scene.add(g);return g}
 function pedModelOld(){const g=new THREE.Group();box(g,.42,.82,.26,rnd([0x2b2f3a,0x3b4252,0x5a4a3c]),0,0,0);box(g,.5,.72,.3,rnd(CLOTH),0,.82,0);const h=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),mat(rnd(SKIN)));h.position.y=1.74;g.add(h);g.visible=false;scene.add(g);return g}
-const peds=[];let waiter=null;const dtArea=(x,z)=>{x=x/S+W/2;z=z/S+H/2;return x>1615&&x<1810&&z>1290&&z<1740};
+const peds=[];let waiter=null;const dtArea=(x,z)=>{x=x/S+W/2;z=z/S+HO;return x>1615&&x<1810&&z>1290&&z<1740};
 const fillPeds=n=>{while(peds.length<n)peds.push({g:pedModel(),seg:null})};
 EXT.step.push((dt,live)=>{if(!live||!SEGS.length)return;const want=st.slow?8:[44,34,22,8][st.lv];fillPeds(44);if(!waiter)waiter=pedModel();
  peds.forEach((p,i)=>{if(i>=want){p.g.visible=false;return}
@@ -172,7 +172,7 @@ EXT.menu.push(()=>{const R=$('races');[...R.children].forEach((d,i)=>{const r=RA
    const b=document.createElement('button');b.className='x';b.textContent='2P';b.onclick=()=>{pp={id:r.id,t1:null};toast('Pass-and-play: Player 1 goes first.');startRace(r)};d.appendChild(b)});
  // tow truck, shops on the map
  $('settings').appendChild(row('<b>Call a tow</b><br><small>To the nearest gas station, $30 if you have it</small>','Tow',()=>{const g=SHOPS.filter(s=>!s.fix).sort((a,b)=>Math.hypot(a.x-car.x,a.z-car.z)-Math.hypot(b.x-car.x,b.z-car.z))[0];if(!g)return;st.cash-=Math.min(30,st.cash);putCar(g.x,g.z);st.fuel=Math.max(st.fuel,30);$('mapO').style.display='none';toast('Towed to the gas station.');save()}));
- const c=$('bigmap').getContext('2d'),k=$('bigmap').width/W;SHOPS.forEach(s=>{c.fillStyle=s.fix?'#4aa3ff':'#e5484d';c.strokeStyle='#fff';c.lineWidth=2;const x=(s.x/S+W/2)*k,y=(s.z/S+H/2)*k;c.fillRect(x-6,y-6,12,12);c.strokeRect(x-6,y-6,12,12)})});
+ const c=$('bigmap').getContext('2d'),k=$('bigmap').width/W;SHOPS.forEach(s=>{c.fillStyle=s.fix?'#4aa3ff':'#e5484d';c.strokeStyle='#fff';c.lineWidth=2;const x=(s.x/S+W/2)*k,y=(s.z/S+HO)*k;c.fillRect(x-6,y-6,12,12);c.strokeRect(x-6,y-6,12,12)})});
 
 /* ---------- photo mode ---------- */
 let ph=null;

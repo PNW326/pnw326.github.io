@@ -61,7 +61,7 @@ function routeStep(dt){if(!navT){if(route.pts)clearRoute();turnSide=0;return}
 function dirAt(i,off){const P=route.pts,c=route.cum,g=c[i]+off;let k=i;if(off<0){while(k>0&&c[k-1]>g)k--;k=Math.max(1,k);return[P[i].x-P[k-1].x,P[i].z-P[k-1].z]}while(k<P.length-1&&c[k+1]<g)k++;k=Math.min(P.length-1,k+1);return[P[k].x-P[i].x,P[k].z-P[i].z]}
 function ptOnRoute(d){const P=route.pts,c=route.cum;let i=route.i;while(i<P.length-2&&c[i+1]<d)i++;const t=clamp((d-c[i])/((c[i+1]-c[i])||1),0,1);return[P[i].x+(P[i+1].x-P[i].x)*t,P[i].z+(P[i+1].z-P[i].z)*t]}
 EXT.mini=(g,f)=>{if(!route.pts||roam)return;g.beginPath();for(let i=route.i;i<route.pts.length;i++){const q=f(route.pts[i].x,route.pts[i].z);i===route.i?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1])}g.strokeStyle='#2f9bff';g.lineWidth=6;g.stroke()};
-EXT.menu.push(()=>{if(!route.pts)return;const c=$('bigmap'),g=c.getContext('2d'),k=c.width/W;g.beginPath();route.pts.forEach((p,i)=>{const x=(p.x/S+W/2)*k,y=(p.z/S+H/2)*k;i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle='#2f9bff';g.lineWidth=5;g.stroke()});
+EXT.menu.push(()=>{if(!route.pts)return;const c=$('bigmap'),g=c.getContext('2d'),k=c.width/W;g.beginPath();route.pts.forEach((p,i)=>{const x=(p.x/S+W/2)*k,y=(p.z/S+HO)*k;i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle='#2f9bff';g.lineWidth=5;g.stroke()});
 
 /* ---------- vehicles for jobs: your car, the bus, the container truck ---------- */
 let tempCar=null;

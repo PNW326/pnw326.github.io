@@ -8,13 +8,13 @@ const half=(t,u)=>{if(PHONE&&/jpe?g$/.test(u||'jpg')&&!/_e\.|sky|dash/.test(u||'
 {const P=THREE.TextureLoader.prototype,L0=P.load;P.load=function(u,f,p,e){return half(L0.call(this,u,f,p,e),u)}}
 (()=>{const P=THREE.TextureLoader.prototype,L=P.load;LATE.pump=()=>{while(LATE.on&&LATE.n<3&&LATE.q.length){const [me,u,t,f,p,e]=LATE.q.shift();LATE.n++;const next=()=>{LATE.n--;LATE.pump()};L.call(me,u,x=>{t.image=x.image;t.format=x.format;t.needsUpdate=true;f&&f(t);next()},p,x=>{e&&e(x);next()})}};
  P.load=function(u,f,p,e){if(LATE.done||!LATE.low.test(u))return L.call(this,u,f,p,e);const t=half(new THREE.Texture(),u);t.format=/jpe?g$/.test(u)?THREE.RGBFormat:THREE.RGBAFormat;LATE.q.push([this,u,t,f,p,e]);if(LATE.on)LATE.pump();return t}})();
-const S=5, W=1988, H=1860, TILE=256;
-const wx=px=>(px-W/2)*S, wz=py=>(py-H/2)*S;
+const S=5, W=1988, H=2896, HO=930, TILE=256;/* the map grew south: HO is the row that sits at world zero, so nothing that was there moved */
+const wx=px=>(px-W/2)*S, wz=py=>(py-HO)*S;
 const MI=u=>u*1.3/1609;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const EXT={step:[],loaded:[],crash:[],jobDone:[],jobFail:[],raceDone:[],blocked:[],offers:[],menu:[],env:[]};let vmul=1,paused=false,camOverride=null;
-const TILES=new Set("3_0 4_0 1_1 2_1 1_2 2_2 3_2 6_2 7_2 0_3 1_3 2_3 3_3 4_3 0_4 1_4 2_4 3_4 4_4 5_4 6_4 7_4 0_5 1_5 2_5 3_5 4_5 5_5 6_5 7_5 1_6 2_6 3_6 4_6 5_6 6_6 7_6 1_7 2_7 3_7 4_7 5_7 6_7 7_7".split(' '));
+const TILES=new Set("3_0 4_0 1_1 2_1 1_2 2_2 3_2 6_2 7_2 0_3 1_3 2_3 3_3 4_3 0_4 1_4 2_4 3_4 4_4 5_4 6_4 7_4 0_5 1_5 2_5 3_5 4_5 5_5 6_5 7_5 1_6 2_6 3_6 4_6 5_6 6_6 7_6 0_7 1_7 2_7 3_7 4_7 5_7 6_7 7_7 1_8 2_8 3_8 4_8 5_8 6_8 7_8 1_9 2_9 3_9 4_9 5_9 6_9 7_9 1_10 2_10 3_10 4_10 5_10 6_10 7_10 1_11 2_11 3_11 4_11 5_11 6_11 7_11".split(' '));
 
 const LM=[
  {id:'narrows', n:'Tacoma Narrows Bridge', p:[455,1280], h:80, t:"Twin suspension bridges over the Narrows. The first bridge here, “Galloping Gertie”, collapsed in 1940."},
@@ -63,10 +63,15 @@ const LM=[
  {id:"tcc", rr:140, rad:260, n:"Tacoma Community College", p:[716.0, 1590.0], h:18, nu:1, t:"Low halls among the firs on the west side of town."},
  {id:"browns", n:"Browns Point Lighthouse", p:[1648.4, 569.6], h:16, nu:1, t:"The small concrete light from 1933 marks the north side of Commencement Bay."},
  {id:"java", n:"Bob’s Java Jive", p:[1410.8, 1842.2], h:20, nu:1, t:"A bar inside a 25-foot coffee pot. The Ventures played here early on."},
- {id:"carr", n:"Job Carr Cabin", p:[1361.8, 1107.5], h:12, nu:1, t:"A copy of the cabin Job Carr built in Old Town in the 1860s. It was also the first post office."}
+ {id:"carr", n:"Job Carr Cabin", p:[1361.8, 1107.5], h:12, nu:1, t:"A copy of the cabin Job Carr built in Old Town in the 1860s. It was also the first post office."},
+ {id:"jerry", n:"Little Jerry’s", p:[1676.2, 2701.4], h:12, nu:1, t:"A breakfast and burger spot just north of 84th, done up from wall to wall in Seinfeld memorabilia."},
+ {id:"mall", n:"Tacoma Mall", p:[1381, 2097.5], h:16, nu:1, t:"The big mall beside I-5. It opened in the mid-1960s with The Bon Marché."},
+ {id:"lincoln", n:"Lincoln High School", p:[1658, 1948], h:22, nu:1, t:"The brick high school of the South End, home of the Abes, open since 1914."},
+ {id:"wapato", n:"Wapato Park", p:[1511, 2425], h:12, nu:1, t:"A lake with a loop trail in the South End, a short walk from I-5."},
+ {id:"bandi", n:"B&I Marketplace", p:[1182.6, 2662], h:14, nu:1, t:"The old circus store on South Tacoma Way. Ivan the gorilla lived here for years and drew crowds from all over."}
 ];
 LM.forEach(l=>{l.x=wx(l.p[0]);l.z=wz(l.p[1]);l.img='art/'+l.id+'.jpg'});
-const ITEMS={bog:"a box of glass shapes",rialto:"film reels",temple:"a stack of folding chairs",armory:"marching drums",steps:"flower pots",fireman:"fire hoses",buddhist:"paper lanterns",fireboat:"a brass nozzle",recon:"tea and dumplings",dune:"picnic baskets",owen:"a stack of kayak paddles",mouse:"a tub of popcorn",freight:"boxes for the market",tcc:"a stack of notebooks",browns:"a new lamp",ups:"a stack of textbooks",uwt:"a box of lab gear",history:"a crate of old photos",tam:"a wrapped painting",lemay:"a classic hubcap",pantages:"stage costumes",elks:"a keg of root beer",stjoe:"get-well flowers",rosary:"a box of candles",presby:"choir robes",seaport:"a coil of rope",zoo:"a bucket of fish",nisq:"a bundle of furs",annie:'school bells',java:"a sack of coffee beans",carr:"a bag of mail",glass:'a crate of blown glass',dome:'concert gear',port:'a shipping manifest',cheney:'a box of baseballs',ferry:'ferry tickets',airport:'a pilot’s headset',stadium:'band uniforms',wright:'a tray of orchids',union:'court papers',cityhall:'clock parts',pagoda:'wedding flowers',ruston:'a hot pizza order',waterfront:'fresh fish and chips',titlow:'beach chairs',narrows:'toll booth coffee',murray:'bridge paint'};
+const ITEMS={jerry:"a stack of pancakes",mall:"three shopping bags",lincoln:"a box of trophies",wapato:"a picnic basket",bandi:"a carousel horse",bog:"a box of glass shapes",rialto:"film reels",temple:"a stack of folding chairs",armory:"marching drums",steps:"flower pots",fireman:"fire hoses",buddhist:"paper lanterns",fireboat:"a brass nozzle",recon:"tea and dumplings",dune:"picnic baskets",owen:"a stack of kayak paddles",mouse:"a tub of popcorn",freight:"boxes for the market",tcc:"a stack of notebooks",browns:"a new lamp",ups:"a stack of textbooks",uwt:"a box of lab gear",history:"a crate of old photos",tam:"a wrapped painting",lemay:"a classic hubcap",pantages:"stage costumes",elks:"a keg of root beer",stjoe:"get-well flowers",rosary:"a box of candles",presby:"choir robes",seaport:"a coil of rope",zoo:"a bucket of fish",nisq:"a bundle of furs",annie:'school bells',java:"a sack of coffee beans",carr:"a bag of mail",glass:'a crate of blown glass',dome:'concert gear',port:'a shipping manifest',cheney:'a box of baseballs',ferry:'ferry tickets',airport:'a pilot’s headset',stadium:'band uniforms',wright:'a tray of orchids',union:'court papers',cityhall:'clock parts',pagoda:'wedding flowers',ruston:'a hot pizza order',waterfront:'fresh fish and chips',titlow:'beach chairs',narrows:'toll booth coffee',murray:'bridge paint'};
 const RIDERS=['Skyler','Andrew','Jamar','Mark','Dan','Bill','Brian'];
 const CHAT=["Take Ruston Way if you can. Best view in town.","You ever see the mountain this clear?","Watch the speed on the bridge, it gets windy.","I could go for a burger on 6th Ave after this.","Smells like the tideflats today.","Nice ride. Is that new paint?","Mind the potholes. Grit City, baby.","My cousin swears he saw an octopus under the Narrows.","Turn the radio up!","You missed the turn. Kidding. Maybe."];
 const PAINTS=[['Forest green',0x23493a,0],['Midnight black',0x16181c,60],['Silver',0xb4bac0,60],['Rainier white',0xeef0ee,60],['Cherry red',0xa3151c,90],['Sound blue',0x1d4f91,90],['Sunset orange',0xd9661a,120]];
@@ -145,9 +150,9 @@ function noiseTex(){const c=document.createElement('canvas');c.width=c.height=25
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 function tile(src){const t=new THREE.TextureLoader().load(src);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 let REAL=null,maskData=null,houseOK=null,streetM=null;
-function mask(x,z,ch){const px=Math.round(x/S+W/2),py=Math.round(z/S+H/2);
+function mask(x,z,ch){const px=Math.round(x/S+W/2),py=Math.round(z/S+HO);
  if(px<2||py<2||px>W-3||py>H-3)return ch===1?255:0;return maskData[(py*W+px)*4+ch]}
-const onStreet=(x,z)=>{const px=Math.round(x/S+W/2),py=Math.round(z/S+H/2);return!!streetM&&px>=0&&py>=0&&px<W&&py<H&&streetM[py*W+px]>100};
+const onStreet=(x,z)=>{const px=Math.round(x/S+W/2),py=Math.round(z/S+HO);return!!streetM&&px>=0&&py>=0&&px<W&&py<H&&streetM[py*W+px]>100};
 const isWater=(x,z)=>mask(x,z,1)>110&&!onStreet(x,z);
 /* hills: no elevation data here, so the land rises with distance from the water (bluffs at the shore, a plateau inland) */
 const TG=40,TNX=Math.ceil(W*S/TG)+1,TNZ=Math.ceil(H*S/TG)+1;let HT=null;
@@ -169,7 +174,7 @@ function buildGround(){const n=TNX*TNZ,pos=new Float32Array(n*3),uv=new Float32A
  strip(TNZ,j=>[TNX-1,j,1,0]);strip(TNZ,j=>[0,j,-1,0]);strip(TNX,i=>[i,0,0,-1]);strip(TNX,i=>[i,TNZ-1,0,1]);const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));G.setIndex(ix);const M=groundMat.clone();Object.assign(M.uniforms,shared,{map:groundMat.uniforms.map,hiMode:groundMat.uniforms.hiMode});M.side=THREE.DoubleSide;const e=new THREE.Mesh(G,M);e.frustumCulled=false;scene.add(e)}
 const shared={masks:{value:null},detail:{value:noiseTex()},asphT:{value:tile('art/asphalt.jpg')},grassT:{value:tile('art/grass.jpg')},seaT:{value:null},watT:{value:tile('art/water.jpg')},camPos:{value:new THREE.Vector3()},fogColor:{value:FOG},
  amb:{value:new THREE.Vector3(1,1,1)},carPos:{value:new THREE.Vector3()},carDir:{value:new THREE.Vector2(0,-1)},time:{value:0},fogD:{value:9e-8},hl:{value:0},wet:{value:0},season:{value:0},yardT:{value:null},yardK:{value:0},shT:{value:null},shM:{value:null},shK:{value:0}};
-const GV=`varying vec2 vUv,vUvG;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vUvG=vec2(w.x/${(W*S).toFixed(1)}+.5,.5-w.z/${(H*S).toFixed(1)});gl_Position=projectionMatrix*viewMatrix*w;}`;
+const GV=`varying vec2 vUv,vUvG;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vUvG=vec2(w.x/${(W*S).toFixed(1)}+.5,${(1-HO/H).toFixed(6)}-w.z/${(H*S).toFixed(1)});gl_Position=projectionMatrix*viewMatrix*w;}`;
 const GF=`precision highp float;uniform sampler2D map,masks,detail,asphT,grassT,seaT,watT;uniform vec3 camPos,fogColor,amb,carPos;uniform vec2 carDir;uniform float time,fogD,hl,wet,hiMode,season,shK,yardK;uniform sampler2D yardT,shT;uniform mat4 shM;
 #include <packing>
 float shd(vec2 u,float z){return step(unpackRGBAToDepth(texture2D(shT,u)),z);}
@@ -177,7 +182,7 @@ varying vec2 vUv,vUvG;varying vec3 vW;
 vec3 lawn(float n1,float n3,float d){vec3 l1=texture2D(grassT,vW.xz*.19).rgb,l2=texture2D(grassT,vW.zx*.043+.37).rgb;vec3 lw=mix(l1,l2,.42);float ll=dot(lw,vec3(.33));lw=mix(vec3(ll),lw,.62);lw=mix(lw,ll*vec3(.72,1.12,.5),.45)*(.8+.34*n1)*mix(vec3(1.03,1.,.86),vec3(.9,1.,.9),smoothstep(.3,.7,n3));lw*=1.+(texture2D(detail,vW.xz*1.3).r-.5)*.5*(1.-smoothstep(10.,60.,d));return lw;}
  void main(){vec3 base=texture2D(map,vUv).rgb;vec3 m=texture2D(masks,vUvG).rgb;
  // the causeway's new shoulders: the close-up photos still show open water there
- bool nl=hiMode>.5&&vUvG.x>.972&&vUvG.y>.333&&vUvG.y<.606&&m.g<.5&&base.b>base.r*.97;if(nl)base=vec3(.33,.38,.21);float d=distance(vW,camPos);
+ bool nl=hiMode>.5&&vUvG.x>.972&&vUvG.y>0.5716&&vUvG.y<0.7469&&m.g<.5&&base.b>base.r*.97;if(nl)base=vec3(.33,.38,.21);float d=distance(vW,camPos);
  float near=1.-smoothstep(120.,1100.,d);
  float n1=texture2D(detail,vW.xz*.035).r,n2=texture2D(detail,vW.xz*.45).g,n3=texture2D(detail,vW.xz*.006).b;
  vec3 col;
@@ -216,7 +221,7 @@ vec3 lawn(float n1,float n3,float d){vec3 l1=texture2D(grassT,vW.xz*.19).rgb,l2=
  gl_FragColor=vec4(mix(lit,fogColor,f),1.);}`;
 function gMat(tex,hi){return new THREE.ShaderMaterial({uniforms:Object.assign({map:{value:tex},hiMode:{value:hi}},shared),vertexShader:GV,fragmentShader:GF,polygonOffset:!!hi,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}
 const groundMat=gMat(null,0);
-const T17=new Set("0_0 1_0 5_0 6_0 7_0 8_0 0_1 1_1 7_1 8_1 0_2 1_2 3_2 4_2 14_2 15_2 0_3 1_3 3_3 4_3 5_3 13_3 14_3 15_3 0_4 1_4 2_4 4_4 5_4 6_4 7_4 12_4 13_4 14_4 15_4 0_5 1_5 2_5 4_5 5_5 6_5 7_5 12_5 13_5 14_5 15_5 0_6 1_6 2_6 3_6 5_6 6_6 7_6 8_6 0_7 1_7 2_7 3_7 5_7 6_7 7_7 8_7 9_7 0_8 1_8 2_8 4_8 5_8 6_8 7_8 8_8 9_8 10_8 11_8 14_8 15_8 0_9 1_9 2_9 3_9 4_9 5_9 6_9 7_9 8_9 9_9 10_9 11_9 12_9 14_9 15_9 0_10 1_10 3_10 4_10 5_10 6_10 7_10 8_10 9_10 10_10 11_10 12_10 13_10 14_10 15_10 0_11 2_11 3_11 4_11 5_11 6_11 7_11 8_11 9_11 10_11 11_11 12_11 13_11 14_11 15_11 2_12 3_12 4_12 5_12 6_12 7_12 8_12 9_12 10_12 11_12 12_12 13_12 14_12 15_12 1_13 2_13 3_13 4_13 5_13 6_13 7_13 8_13 9_13 10_13 11_13 12_13 13_13 14_13 15_13 1_14 2_14 3_14 4_14 5_14 6_14 7_14 8_14 9_14 10_14 11_14 12_14 13_14 14_14 15_14".split(' '));
+const T17=new Set("0_0 1_0 5_0 6_0 7_0 8_0 0_1 1_1 7_1 8_1 0_2 1_2 3_2 4_2 14_2 15_2 0_3 1_3 3_3 4_3 5_3 13_3 14_3 15_3 0_4 1_4 2_4 4_4 5_4 6_4 7_4 12_4 13_4 14_4 15_4 0_5 1_5 2_5 4_5 5_5 6_5 7_5 12_5 13_5 14_5 15_5 0_6 1_6 2_6 3_6 5_6 6_6 7_6 8_6 0_7 1_7 2_7 3_7 5_7 6_7 7_7 8_7 9_7 0_8 1_8 2_8 4_8 5_8 6_8 7_8 8_8 9_8 10_8 11_8 14_8 15_8 0_9 1_9 2_9 3_9 4_9 5_9 6_9 7_9 8_9 9_9 10_9 11_9 12_9 14_9 15_9 0_10 1_10 3_10 4_10 5_10 6_10 7_10 8_10 9_10 10_10 11_10 12_10 13_10 14_10 15_10 0_11 2_11 3_11 4_11 5_11 6_11 7_11 8_11 9_11 10_11 11_11 12_11 13_11 14_11 15_11 2_12 3_12 4_12 5_12 6_12 7_12 8_12 9_12 10_12 11_12 12_12 13_12 14_12 15_12 1_13 2_13 3_13 4_13 5_13 6_13 7_13 8_13 9_13 10_13 11_13 12_13 13_13 14_13 15_13 1_14 2_14 3_14 4_14 5_14 6_14 7_14 8_14 9_14 10_14 11_14 12_14 13_14 14_14 15_14 3_15 4_15 5_15 6_15 7_15 8_15 9_15 10_15 11_15 12_15 13_15 14_15 15_15 3_16 4_16 5_16 6_16 7_16 8_16 9_16 10_16 11_16 12_16 13_16 14_16 15_16 3_17 4_17 5_17 6_17 7_17 8_17 9_17 10_17 11_17 12_17 13_17 14_17 15_17 3_18 4_18 5_18 6_18 7_18 8_18 9_18 10_18 11_18 12_18 13_18 14_18 15_18 3_19 4_19 5_19 6_19 7_19 8_19 9_19 10_19 11_19 12_19 13_19 14_19 15_19 3_20 4_20 5_20 6_20 7_20 8_20 9_20 10_20 11_20 12_20 13_20 14_20 15_20 3_21 4_21 5_21 6_21 7_21 8_21 9_21 10_21 11_21 12_21 13_21 14_21 15_21 3_22 4_22 5_22 6_22 7_22 8_22 9_22 10_22 11_22 12_22 13_22 14_22 15_22".split(' '));
 // the two sharpest map layers travel in packs of up to four neighbouring tiles
 let PACKS=null;const packs=new Map(),packIdx=fetch('packs.json').then(r=>r.json()).then(j=>PACKS=j);
 // sharp map squares join the world one at a time (see fluid.js), never a dozen in one frame
@@ -225,11 +230,11 @@ const TILEQ=[];function tilePump(n){while(n>0&&TILEQ.length)if(!TILEQ.shift()())
 // some Safari versions take the flip option and quietly ignore it, which would lay the ground upside down. A two-pixel picture tells which kind this is
 const FLIPOK=(async()=>{try{const c=document.createElement('canvas');c.width=1;c.height=2;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#f00';g.fillRect(0,0,1,1);g.fillStyle='#00f';g.fillRect(0,1,1,1);const b=await new Promise(r=>c.toBlob(r)),i=await createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none'});g.clearRect(0,0,1,2);g.drawImage(i,0,0);return g.getImageData(0,0,1,1).data[2]>128}catch(e){return false}})();
 function tileTex(blob){return FLIPOK.then(ok=>ok?createImageBitmap(blob,{imageOrientation:'flipY',premultiplyAlpha:'none'}):Promise.reject()).then(im=>{const t=new THREE.Texture(im);t.flipY=false;t.format=THREE.RGBFormat;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;setTimeout(()=>im.close(),0)};return t},()=>createImageBitmap(blob).then(im=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);im.close();return new THREE.CanvasTexture(c)}))}
-function loadTile(k,ok0,fail){const ok=t=>{TILEQ.push(()=>ok0(t))};if(!/^t1[78]/.test(k)){fetch(k+'.jpg').then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(tileTex).then(ok).catch(fail);return}
- packIdx.then(()=>{const e=PACKS[k];if(!e)throw 0;let p=packs.get(e[0]);if(!p){p=fetch('pk/'+e[0]+'.jpg').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()});packs.set(e[0],p);p.catch(()=>packs.delete(e[0]));if(packs.size>14)packs.delete(packs.keys().next().value)}
-  return p.then(b=>tileTex(new Blob([new Uint8Array(b,e[1],e[2])],{type:'image/jpeg'})))}).then(ok).catch(fail)}
+function loadTile(k,ok0,fail){const ok=t=>{TILEQ.push(()=>ok0(t))};if(!/^t1[78]/.test(k)){fetch(k+'.webp').then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(tileTex).then(ok).catch(fail);return}
+ packIdx.then(()=>{const e=PACKS[k];if(!e)throw 0;let p=packs.get(e[0]);if(!p){p=fetch('pk/'+e[0]+'.webp').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()});packs.set(e[0],p);p.catch(()=>packs.delete(e[0]));if(packs.size>14)packs.delete(packs.keys().next().value)}
+  return p.then(b=>tileTex(new Blob([new Uint8Array(b,e[1],e[2])],{type:'image/webp'})))}).then(ok).catch(fail)}
 function tileLayer(dir,TP,set,yoff,pof){const map=new Map();
- const upd=(x,z,on)=>{const cx=Math.floor((x/S+W/2)/TP),cy=Math.floor((z/S+H/2)/TP),R=on?1:-9;
+ const upd=(x,z,on)=>{const cx=Math.floor((x/S+W/2)/TP),cy=Math.floor((z/S+HO)/TP),R=on?1:-9;
   for(const [k,t] of map){if(Math.abs(t.tx-cx)>R+1||Math.abs(t.ty-cy)>R+1){if(t.mesh){scene.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.uniforms.map.value.dispose();t.mesh.material.dispose()}t.dead=true;map.delete(k)}}
   for(let ty=cy-R;ty<=cy+R;ty++)for(let tx=cx-R;tx<=cx+R;tx++){const k=tx+'_'+ty;if(!set.has(k)||map.has(k))continue;
    const t={tx,ty,mesh:null,dead:false};map.set(k,t);
@@ -351,7 +356,7 @@ function moveFerry(t){const T=150,u=(t%(2*T))/T,k=u<1?u:2-u,e=clamp((k-.06)/.88,
 /* ---------- buildings from bright rooftops ---------- */
 let BL=[],bGrid=new Map();const CELL=80;let bSide;
 function addBuildings(H0,BIG){
- const put=o=>{o.c=Math.cos(o.a);o.s=Math.sin(o.a);const r=Math.hypot(o.w,o.d)/2+4;for(let gx=Math.floor((o.x-r)/CELL);gx<=Math.floor((o.x+r)/CELL);gx++)for(let gz=Math.floor((o.z-r)/CELL);gz<=Math.floor((o.z+r)/CELL);gz++){const k=gx+','+gz;(bGrid.get(k)||bGrid.set(k,[]).get(k)).push(o)}};
+ const GC=new Map(),put=o=>{o.c=Math.cos(o.a);o.s=Math.sin(o.a);const r=Math.hypot(o.w,o.d)/2+4,x2=Math.floor((o.x+r)/CELL),z1=Math.floor((o.z-r)/CELL),z2=Math.floor((o.z+r)/CELL);for(let gx=Math.floor((o.x-r)/CELL);gx<=x2;gx++)for(let gz=z1;gz<=z2;gz++){const n=(gx+2000)*4096+gz+2000;let l=GC.get(n);if(!l){const k=gx+','+gz;l=bGrid.get(k);if(!l)bGrid.set(k,l=[]);GC.set(n,l)}l.push(o)}};
  const X0=wx(0),Z0=wz(0);
  for(let i=0;i<H0.length;i+=6)if(H0[i+2])put({hs:1,k:(i/6|0),x:H0[i]/4+X0,z:H0[i+1]/4+Z0,w:H0[i+2]/10,d:H0[i+3]/10,a:H0[i+4]*Math.PI/180,h:H0[i+5]/10});
  // larger buildings use their true outline, merged by wall and roof picture
@@ -361,17 +366,18 @@ function addBuildings(H0,BIG){
  // real schools and churches: the outline nearest each named place
  const SPEC={},ctr=BIG.map(b=>{let x=0,z=0,n=(b.length-2)/2;for(let i=2;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10}return[x/n,z/n]});REAL.places.forEach(p=>{const ch=/church|cathedral|chapel/i.test(p[2]),sc=p[3]==='school'||/school|elementary|academy/i.test(p[2]);const ho=p[3]==='hospital',su=p[3]==='supermarket',fs=/fire station/i.test(p[2]);if(!ch&&!sc&&!ho&&!su&&!fs)return;let b=-1,bd=fs?45:ho?90:su?70:ch?26:60;ctr.forEach((c,q)=>{const d=Math.hypot(c[0]-p[0]*S,c[1]-p[1]*S);if(d<bd){bd=d;b=q}});if(b>=0)SPEC[b]=fs?16:ho?12:su?13:ch?9:8});window.STEEPLE=[];
  // walls: 0 apartments, 1 warehouse, 2 strip mall, 3 office, 4 brick; then roofs
- const MS=[lit('apt'),pic('ware_w'),lit('strip'),lit('office'),lit('brick'),pic('ware_r'),pic('office_r'),pic('brick_r'),pic('school_w'),pic('church_w'),pic('school_r'),pic('church_r'),pic('hosp_w'),pic('market_w'),pic('hosp_r'),pic('market_r'),pic('fires_w'),pic('fires_r')],TW=[15,17,18,15,14,0,0,0,20,13,0,0,26,30,0,0,17],TV=[14.5,0,0,15,0],RF=[6,5,6,6,7,0,0,0,10,11,0,0,14,15,0,0,17],dt=(x,z)=>{x=x/S+W/2;z=z/S+H/2;return x>1615&&x<1810&&z>1290&&z<1740};
+ const MS=[lit('apt'),pic('ware_w'),lit('strip'),lit('office'),lit('brick'),pic('ware_r'),pic('office_r'),pic('brick_r'),pic('school_w'),pic('church_w'),pic('school_r'),pic('church_r'),pic('hosp_w'),pic('market_w'),pic('hosp_r'),pic('market_r'),pic('fires_w'),pic('fires_r')],TW=[15,17,18,15,14,0,0,0,20,13,0,0,26,30,0,0,17],TV=[14.5,0,0,15,0],RF=[6,5,6,6,7,0,0,0,10,11,0,0,14,15,0,0,17],dt=(x,z)=>{x=x/S+W/2;z=z/S+HO;return x>1615&&x<1810&&z>1290&&z<1740};
  const nM=()=>MS.map(m=>({p:[],n:[],u:[],c:[],m})),WC=[[.86,.82,.74],[.66,.42,.34],[.74,.76,.78],[.9,.88,.83],[.58,.5,.44],[.7,.74,.7]],PC=[[.78,.8,.82],[.86,.86,.83],[.62,.68,.72],[.74,.7,.62]];
- byCell(BIG.map((b,q)=>[b,q]).filter(e=>e[0].length>7),e=>[e[0][2]/10+X0,e[0][3]/10+Z0],1800).forEach((cl,ck)=>{const M=nM();cl.forEach(([b,q])=>{const h=b[0]/10,pts=[];for(let i=2;i<b.length;i+=2)pts.push(new THREE.Vector2(b[i]/10+X0,b[i+1]/10+Z0));if(THREE.ShapeUtils.area(pts)<0)pts.reverse();
-  let lo=1e9,mx=0,mz=0,x1=1e9,x2=-1e9,z1=1e9,z2=-1e9;pts.forEach(v=>{lo=Math.min(lo,hAt(v.x,v.y));mx+=v.x;mz+=v.y;x1=Math.min(x1,v.x);x2=Math.max(x2,v.x);z1=Math.min(z1,v.y);z2=Math.max(z2,v.y)});mx/=pts.length;mz/=pts.length;const base=lo-1.5,top=hAt(mx,mz)+h,DT=dt(mx,mz),kd=SPEC[q]?SPEC[q]:b[1]?1:h>19||(h>10&&(!DT||q%3===0))?3:DT||(h>8&&q%2)?4:h<8&&q%2?2:0,W0=M[kd],R0=M[RF[kd]],col=[[1,1,1],[.94,.92,.88],[.9,.93,.96],[1,.95,.88]][(q*13)%4],H1=top-base;let run=0;BL.push({q,pts,h,top,kd,x:mx,z:mz,col,r:Math.hypot(x2-x1,z2-z1)/2});
-  // this plain far version sits a hand's width inside the detailed one that is built close to you (buildings.js)
+ byCell(BIG.map((b,q)=>[b,q]).filter(e=>e[0].length>7),e=>[e[0][2]/10+X0,e[0][3]/10+Z0],1800).forEach((cl,ck)=>{const M=nM(),late=[];cl.forEach(([b,q])=>{const h=b[0]/10,pts=[];for(let i=2;i<b.length;i+=2)pts.push(new THREE.Vector2(b[i]/10+X0,b[i+1]/10+Z0));if(THREE.ShapeUtils.area(pts)<0)pts.reverse();
+  let lo=1e9,mx=0,mz=0,x1=1e9,x2=-1e9,z1=1e9,z2=-1e9;pts.forEach(v=>{lo=Math.min(lo,hAt(v.x,v.y));mx+=v.x;mz+=v.y;x1=Math.min(x1,v.x);x2=Math.max(x2,v.x);z1=Math.min(z1,v.y);z2=Math.max(z2,v.y)});mx/=pts.length;mz/=pts.length;const base=lo-1.5,top=hAt(mx,mz)+h,DT=dt(mx,mz),kd=b[1]>1?(b[1]===3?13:b[1]):SPEC[q]?SPEC[q]:b[1]?1:h>19||(h>10&&(!DT||q%3===0))?3:DT||(h>8&&q%2)?4:h<8&&q%2?2:0,W0=M[kd],R0=M[RF[kd]],col=[[1,1,1],[.94,.92,.88],[.9,.93,.96],[1,.95,.88]][(q*13)%4],H1=top-base;let run=0;BL.push({q,pts,h,top,kd,x:mx,z:mz,col,r:Math.hypot(x2-x1,z2-z1)/2});
+  // this plain far version sits a hand's width inside the detailed one that is built close to you (buildings.js). Its walls are only worked out when you come within sight of the block
+  late.push(()=>{
   const ins=pts.map((v,i)=>{const a=pts[(i+pts.length-1)%pts.length],c=pts[(i+1)%pts.length],l1=Math.hypot(v.x-a.x,v.y-a.y)||1,l2=Math.hypot(c.x-v.x,c.y-v.y)||1,nx=(v.y-a.y)/l1+(c.y-v.y)/l2,nz=-(v.x-a.x)/l1-(c.x-v.x)/l2,l=Math.hypot(nx,nz)||1;return new THREE.Vector2(v.x-nx/l*.4,v.y-nz/l*.4)}),tp=top-.35;
   for(let i=0;i<pts.length;i++){const a=ins[i],c=ins[(i+1)%pts.length],L=Math.hypot(c.x-a.x,c.y-a.y);if(L<.2)continue;const nx=(c.y-a.y)/L,nz=-(c.x-a.x)/L,n=Math.max(1,Math.round(L/TW[kd])),u1=Math.max(.25,Math.round(L/TW[kd]*4)/4),v0=0,v1=TV[kd]?Math.max(.2,Math.round(H1/TV[3]*5)/5):1;
    [[a,base,0,v0],[c,tp,u1,v1],[c,base,u1,v0],[a,base,0,v0],[a,tp,0,v1],[c,tp,u1,v1]].forEach(e=>{W0.p.push(e[0].x,e[1],e[0].y);W0.n.push(nx,0,nz);W0.u.push(e[2],e[3]);W0.c.push(...col)})}
-  const rc=[1,1,1];THREE.ShapeUtils.triangulateShape(pts,[]).forEach(f=>{const o=[f[0],f[2],f[1]];o.forEach(k=>{R0.p.push(ins[k].x,tp,ins[k].y);R0.n.push(0,1,0);R0.u.push(pts[k].x/22,pts[k].y/22);R0.c.push(...rc)})});
+  const rc=[1,1,1];THREE.ShapeUtils.triangulateShape(pts,[]).forEach(f=>{const o=[f[0],f[2],f[1]];o.forEach(k=>{R0.p.push(ins[k].x,tp,ins[k].y);R0.n.push(0,1,0);R0.u.push(pts[k].x/22,pts[k].y/22);R0.c.push(...rc)})})});
   if(kd===9)STEEPLE.push([mx,mz,top]);const pb={x:(x1+x2)/2,z:(z1+z2)/2,w:x2-x1,d:z2-z1,a:0,h,poly:pts};put(pb)});
- M.forEach(o=>{if(!o.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));o.m.side=THREE.DoubleSide;const m=new THREE.Mesh(g,o.m);scene.add(m);addChunk(m,ck,4600,1800);m.castShadow=false})})}
+ const cc=ck.split(',');LZR.push({x:(+cc[0]+.5)*1800,z:(+cc[1]+.5)*1800,r:5950,go(){late.forEach(f=>f());late.length=0;M.forEach(o=>{if(!o.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));o.m.side=THREE.DoubleSide;const m=new THREE.Mesh(g,o.m);scene.add(m);addChunk(m,ck,4600,1800);m.castShadow=false;const q=chunks[chunks.length-1];m.visible=Math.hypot(q.x-camera.position.x,q.z-camera.position.z)<q.far*[1,.8,.55,.42][st.lv|0];if(m.visible)CULL.push(q)})}})})}
 const inPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].y>z)!==(p[j].y>z)&&x<(p[j].x-p[i].x)*(z-p[i].y)/(p[j].y-p[i].y)+p[i].x)c=!c;return c};
 function hitBuilding(x,z){const l=bGrid.get(Math.floor(x/CELL)+','+Math.floor(z/CELL));if(!l)return false;
  for(const o of l){const dx=x-o.x,dz=z-o.z,lx=dx*o.c+dz*o.s,lz=-dx*o.s+dz*o.c;if(Math.abs(lx)<o.w/2+.7&&Math.abs(lz)<o.d/2+.7&&(!o.poly||inPoly(o.poly,x,z)))return true}return false}
@@ -425,7 +431,7 @@ function updateTrees(x,z){if(Math.hypot(x-tCx,z-tCz)<70||!maskData)return;tCx=x;
  const G=24,R=st.slow?320:540,M=new THREE.Matrix4(),col=new THREE.Color();let nf=0,nl=0,nt=0,nbl=0,nce=0,nbi=0;const cx=Math.round(x/G),cz=Math.round(z/G),k=Math.ceil(R/G);
  for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++){if(i*i+j*j>k*k)continue;const gx=cx+i,gz=cz+j,h=hash(gx,gz);if(h>.6)continue;
   const px=gx*G+(hash(gz,gx)-.5)*G*.9,pz=gz*G+(hash(gx+9,gz-4)-.5)*G*.9,tm=mask(px,pz,2);
-  const tpx=Math.round(px/S+W/2),tpy=Math.round(pz/S+H/2);if(tm<120||mask(px,pz,1)>60||hitBuilding(px,pz)||hitLM(px,pz)||onSite(px,pz)||onPad(px,pz)||(streetM&&streetM[tpy*W+tpx]>100)||isRoad(px,pz))continue;
+  const tpx=Math.round(px/S+W/2),tpy=Math.round(pz/S+HO);if(tm<120||mask(px,pz,1)>60||hitBuilding(px,pz)||hitLM(px,pz)||onSite(px,pz)||onPad(px,pz)||(streetM&&streetM[tpy*W+tpx]>100)||isRoad(px,pz))continue;
   const s=.7+h*1.3;if(roadGap(px,pz)<1+s*3.2||EXT.keep&&EXT.keep(px,pz))continue;postPut(treeG,px,pz,.25+s*.22,'tree');M.makeScale(s,s*(.9+hash(gz,gx)*.5),s);M.setPosition(px,hAt(px,pz)-.3,pz);
   if(tm>215||hash(gx,gz+7)>.6){if(nf>=TREES)continue;M.makeRotationY(h*20);M.scale(new THREE.Vector3(s,s*(.9+hash(gz,gx)*.5),s));M.setPosition(px,hAt(px,pz)-.3,pz);if(st.season!==2&&nce<CEDAR&&hash(gx+11,gz+3)<.38){cedar.setMatrixAt(nce++,M);continue}fir.setMatrixAt(nf,M);const cv=.8+hash(gx-3,gz)*.3;col.setRGB(cv,cv,cv);fir.setColorAt(nf,col);nf++;continue}
   else{if(nl>=TREES)continue;M.makeRotationY(h*20);M.scale(new THREE.Vector3(s,s*(.92+hash(gz,gx)*.3),s));M.setPosition(px,hAt(px,pz)-.3,pz);if(st.season===3&&nbl<BLOOM&&hash(gx+5,gz-2)<.5){bloom.setMatrixAt(nbl++,M);continue}if(st.season!==2&&nbi<CEDAR&&hash(gx-7,gz+9)<.2){birch.setMatrixAt(nbi++,M);continue}leaf.setMatrixAt(nl,M);const cv=.82+hash(gx-3,gz)*.3;if(st.season===1)col.setRGB(cv,cv*(.72+h*.6),cv*.9);else col.setRGB(cv,cv,cv*.95);leaf.setColorAt(nl,col);nl++}}
@@ -444,7 +450,10 @@ const chunks=[],CULL=[];
 function byCell(list,xz,c){c=c||900;const m=new Map();list.forEach(o=>{const p=xz(o),k=Math.floor(p[0]/c)+','+Math.floor(p[1]/c);(m.get(k)||m.set(k,[]).get(k)).push(o)});return m}
 function addChunk(mesh,k,far,s){const mt=mesh.material;if(mt&&!mt.isShaderMaterial){mesh.receiveShadow=!mt.alphaTest;if(!mt.transparent&&!mt.alphaTest)mesh.castShadow=true}s=s||900;const c=k.split(',').map(Number);chunks.push({m:mesh,x:(c[0]+.5)*s,z:(c[1]+.5)*s,far:far+s*.71,r:s*.71+14})}
 let chT=0;EXT.step.push(dt=>{if((chT-=dt)>0)return;chT=.4;const p=camera.position,k=[1,.8,.55,.42][st.lv];CULL.length=0;for(const c of chunks)if(c.m.visible=Math.hypot(c.x-p.x,c.z-p.z)<c.far*k)CULL.push(c)});
-function ribbon(list,width,tex,vlen,far,low){const m=new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:low?-4:-6,polygonOffsetUnits:low?-4:-6});m.dim=low?.74:.84;paintMats.push(m);byCell(list,s=>[(s[0]+s[2])/2,(s[1]+s[3])/2]).forEach((l,k)=>{const me=ribbon1(l,width,m,vlen);if(low){me.renderOrder=low===2?1.5:1;me.position.y=low===2?.27:.24}addChunk(me,k,far||2600)})}
+// streets are laid stretch by stretch as you come near them, not all at once before the title answers. Close ones go in right away, far ones a few thousandths of a second per frame
+const LZR=[];let lzT=0,lzQ=[];function layRoads(x,z,ms,near){const t=performance.now();if(near||(lzT-=1)<0){lzT=12;lzQ=LZR.filter(o=>!o.on&&Math.hypot(o.x-x,o.z-z)<o.r).sort((a,b)=>Math.hypot(b.x-x,b.z-z)-Math.hypot(a.x-x,a.z-z))}
+ while(lzQ.length){const o=lzQ[lzQ.length-1],d=Math.hypot(o.x-x,o.z-z);if(d>1150&&performance.now()-t>ms)break;lzQ.pop();if(!o.on){o.on=1;o.go();o.go=null}}}
+function ribbon(list,width,tex,vlen,far,low){const m=new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:low?-4:-6,polygonOffsetUnits:low?-4:-6});m.dim=low?.74:.84;paintMats.push(m);byCell(list,s=>[(s[0]+s[2])/2,(s[1]+s[3])/2]).forEach((l,k)=>{const c=k.split(',');LZR.push({x:(+c[0]+.5)*900,z:(+c[1]+.5)*900,r:(far||2600)+760,go(){const me=ribbon1(l,width,m,vlen);if(low){me.renderOrder=low===2?1.5:1;me.position.y=low===2?.27:.24}addChunk(me,k,far||2600);const q=chunks[chunks.length-1];me.visible=Math.hypot(q.x-camera.position.x,q.z-camera.position.z)<q.far*[1,.8,.55,.42][st.lv|0];if(me.visible)CULL.push(q)}})})}
 /* where a strip needs cross-cuts so the ground never pokes through: every 10 m, and closer wherever the hill folds in between */
 function hillRows(x0,z0,dx,dz,L,nx,nz){const k=Math.max(1,Math.ceil(L/10)),out=[0],H=(t,e)=>hAt(x0+dx*t+nx*e,z0+dz*t+nz*e),cut=(a,b,n)=>{if(n<4){let bad=0;for(const e of [-1,-.5,0,.5,1]){const ha=H(a,e),hb=H(b,e);for(const f of [.25,.5,.75])if(H(a+(b-a)*f,e)-(ha+(hb-ha)*f)>.06){bad=1;break}if(bad)break}if(bad){const c=(a+b)/2;cut(a,c,n+1);cut(c,b,n+1);return}}out.push(b)};
  for(let q=0;q<k;q++)cut(q/k,(q+1)/k,0);return out}
@@ -469,7 +478,7 @@ function addRoads(data){const N=data.names;
  const cw=[];SEGS.forEach(s=>{if(s.k||s.len<14)return;const ux=(s.x2-s.x1)/s.len,uz=(s.z2-s.z1)/s.len;if(s.e1&&s.n1.some(n=>n.o.nm!==s.nm))cw.push([s.x1+ux*5,s.z1+uz*5,s.x1+ux*8,s.z1+uz*8]);if(s.e2&&s.n2.some(n=>n.o.nm!==s.nm))cw.push([s.x2-ux*8,s.z2-uz*8,s.x2-ux*5,s.z2-uz*5])});
  ribbon(cw,8.5,stripeTex(2),0,700)}
 const DECKN=(x,z)=>{const d=(x-DECK.x)*DECK.ux+(z-DECK.z)*DECK.uz;return d>-20&&d<DECK.L+20&&Math.abs((x-DECK.x)*DECK.uz-(z-DECK.z)*DECK.ux)<30};
-const isRoad=(x,z)=>{const px=Math.round(x/S+W/2),py=Math.round(z/S+H/2);return!!streetM&&px>=0&&py>=0&&px<W&&py<H&&streetM[py*W+px]>100};
+const isRoad=(x,z)=>{const px=Math.round(x/S+W/2),py=Math.round(z/S+HO);return!!streetM&&px>=0&&py>=0&&px<W&&py<H&&streetM[py*W+px]>100};
 
 /* ---------- cars ---------- */
 const PROF=[{body:[[-2.35,.3],[-2.35,.82],[-2.2,.97],[-1.5,1.02],[1.05,1.02],[2.05,.9],[2.35,.72],[2.35,.3]],glass:[[-1.5,1],[-.92,1.42],[.38,1.45],[1.05,1]],roof:[[-.98,1.4],[-.92,1.48],[.38,1.51],[.44,1.43]],wz:1.45,wr:.36,seat:[.1,1.2]},
@@ -506,12 +515,13 @@ function buildGraph(){const EP=new Map();
   for(let gx=Math.floor(Math.min(s.x1,s.x2)/SGC);gx<=Math.floor(Math.max(s.x1,s.x2)/SGC);gx++)for(let gz=Math.floor(Math.min(s.z1,s.z2)/SGC);gz<=Math.floor(Math.max(s.z1,s.z2)/SGC);gz++){const k=gx+','+gz;(SG.get(k)||SG.set(k,[]).get(k)).push(s)}
   [[s.x1,s.z1,0],[s.x2,s.z2,1]].forEach(e=>{const k=Math.round(e[0]/2)+','+Math.round(e[1]/2);(EP.get(k)||EP.set(k,[]).get(k)).push({o:s,end:e[2]})})});
  for(const l of EP.values())for(const a of l)for(const b of l)if(a.o!==b.o)(a.end?a.o.n2:a.o.n1).push(b);
- const seen=new Set();
- for(const list of SG.values())for(let p=0;p<list.length;p++){const a=list[p];for(let q=p+1;q<list.length;q++){const b=list[q],key=a.i<b.i?a.i*20000+b.i:b.i*20000+a.i;if(seen.has(key))continue;seen.add(key);
+ // a pair that shares several squares is worked out once, in the first square they share
+ const c0=(u,v)=>Math.floor(Math.min(u,v)/SGC);SEGS.forEach(s=>{s.gx=c0(s.x1,s.x2);s.gz=c0(s.z1,s.z2)});
+ for(const [gk,list] of SG){const cm=gk.indexOf(','),GX=+gk.slice(0,cm),GZ=+gk.slice(cm+1);for(let p=0;p<list.length;p++){const a=list[p];for(let q=p+1;q<list.length;q++){const b=list[q];if(Math.max(a.gx,b.gx)!==GX||Math.max(a.gz,b.gz)!==GZ||Math.max(a.x1,a.x2)+4<Math.min(b.x1,b.x2)||Math.max(b.x1,b.x2)+4<Math.min(a.x1,a.x2)||Math.max(a.z1,a.z2)+4<Math.min(b.z1,b.z2)||Math.max(b.z1,b.z2)+4<Math.min(a.z1,a.z2))continue;
   const ax=a.x2-a.x1,az=a.z2-a.z1,bx=b.x2-b.x1,bz=b.z2-b.z1,den=ax*bz-az*bx;if(Math.abs(den)<1e-3)continue;
   const t=((b.x1-a.x1)*bz-(b.z1-a.z1)*bx)/den,u=((b.x1-a.x1)*az-(b.z1-a.z1)*ax)/den,ea=2/a.len,eb=2/b.len;
   if(t<-ea||t>1+ea||u<-eb||u>1+eb||a.rid===b.rid)continue;if((a.k===2||b.k===2)&&Math.min(t,1-t)*a.len>4&&Math.min(u,1-u)*b.len>4)continue;const cxx=a.x1+ax*t,czz=a.z1+az*t,sig=a.nm!==b.nm&&!!sigNear(cxx,czz),/* one phase for the whole junction: the more east-west street goes first (a coin toss per pair of streets left some corners red for ever) */ew=q=>Math.abs(q.x2-q.x1)>=Math.abs(q.z2-q.z1)?0:1,ph=ew(a);
-  a.cross.push({t:clamp(t,0,1),o:b,to:clamp(u,0,1),sig,g:ph});b.cross.push({t:clamp(u,0,1),o:a,to:clamp(t,0,1),sig,g:ew(b)})}}
+  a.cross.push({t:clamp(t,0,1),o:b,to:clamp(u,0,1),sig,g:ph});b.cross.push({t:clamp(u,0,1),o:a,to:clamp(t,0,1),sig,g:ew(b)})}}}
  SEGS.forEach(s=>s.cross.sort((p,q)=>p.t-q.t))}
 // how far a spot is from the nearest road edge; below zero means it is on the pavement
 const HW=s=>s.k===2?6.5:s.k?(s.ow?5:7):(s.ow?3.75:4.25);
@@ -673,9 +683,9 @@ function row(html,btn,fn,on){const d=document.createElement('div');d.className='
 function drawClip(g,im,sx,sy,sw,sh,dx,dy,dw,dh){const kx=dw/sw,ky=dh/sh,x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(im.width,sx+sw),y1=Math.min(im.height,sy+sh);if(x1-x0<.5||y1-y0<.5)return;g.drawImage(im,x0,y0,x1-x0,y1-y0,dx+(x0-sx)*kx,dy+(y0-sy)*ky,(x1-x0)*kx,(y1-y0)*ky)}
 function drawMenu(){const c=$('bigmap'),g=c.getContext('2d');g.drawImage(MAPS.lo||miniImg,0,0,c.width,c.height);const k=c.width/W;
  LM.forEach(l=>{const f=st.found.includes(l.id);g.beginPath();g.arc(l.p[0]*k,l.p[1]*k,7,0,7);g.fillStyle=f?'#ffc531':'#fff';g.fill();g.lineWidth=2;g.strokeStyle='#111';g.stroke()});
- st.pins.forEach(p=>{g.beginPath();g.arc((p.x/S+W/2)*k,(p.z/S+H/2)*k,8,0,7);g.fillStyle='#4aa3ff';g.fill();g.strokeStyle='#fff';g.stroke()});
- if(tgt.visible){g.beginPath();g.arc((tgt.position.x/S+W/2)*k,(tgt.position.z/S+H/2)*k,13,0,7);g.strokeStyle='#3dff9a';g.lineWidth=4;g.stroke()}
- const cx=(car.x/S+W/2)*k,cy=(car.z/S+H/2)*k;g.save();g.translate(cx,cy);g.rotate(car.h);g.beginPath();g.moveTo(0,-14);g.lineTo(9,10);g.lineTo(-9,10);g.closePath();g.fillStyle='#ff3b30';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();g.restore();
+ st.pins.forEach(p=>{g.beginPath();g.arc((p.x/S+W/2)*k,(p.z/S+HO)*k,8,0,7);g.fillStyle='#4aa3ff';g.fill();g.strokeStyle='#fff';g.stroke()});
+ if(tgt.visible){g.beginPath();g.arc((tgt.position.x/S+W/2)*k,(tgt.position.z/S+HO)*k,13,0,7);g.strokeStyle='#3dff9a';g.lineWidth=4;g.stroke()}
+ const cx=(car.x/S+W/2)*k,cy=(car.z/S+HO)*k;g.save();g.translate(cx,cy);g.rotate(car.h);g.beginPath();g.moveTo(0,-14);g.lineTo(9,10);g.lineTo(-9,10);g.closePath();g.fillStyle='#ff3b30';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();g.restore();
  $('mapH').textContent='Landmarks '+st.found.length+' / '+LM.length;
  $('list').innerHTML='';LM.forEach(l=>{const li=document.createElement('li');li.textContent=l.n;if(st.found.includes(l.id)){li.className='f';li.onclick=()=>{$('mapO').style.display='none';showCard(l,8)}}$('list').appendChild(li)});
  const P=$('pins');P.innerHTML='';if(!st.pins.length)P.innerHTML='<div class="item"><small>Drive to your house, work or any favorite spot, then pin it. It gets its street address.</small></div>';
@@ -714,22 +724,22 @@ const MZ={near:28,far:620,P:new Map(),d:0,s:0,t:0,x:0,y:0,moved:false,pin:false,
  addEventListener('pointerdown',down,true);addEventListener('pointermove',move,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
  el.addEventListener('wheel',e=>{e.preventDefault();st.mz=clamp((st.mz||260)*(e.deltaY>0?1.12:.89),MZ.near,MZ.far);drawMini()},{passive:false})}
 // close up, the streets are drawn as clean lines with their names, because the photo alone turns to mush
-function miniRoads(px,py,span,sc,R){if(Math.hypot(px-MZ.cx,py-MZ.cy)>span*.4||MZ.cs!==span){MZ.cx=px;MZ.cy=py;MZ.cs=span;const r=span*2.1*S,x=(px-W/2)*S,z=(py-H/2)*S;MZ.L=SEGS.filter(s=>s.k!==2&&Math.abs(s.mx-x)<r+s.len/2&&Math.abs(s.mz-z)<r+s.len/2)}
- const X=v=>R+(v/S+W/2-px)*sc,Y=v=>R+(v/S+H/2-py)*sc,a=clamp((170-span)/60,0,1);mg.globalAlpha=a;mg.lineCap='round';
+function miniRoads(px,py,span,sc,R){if(Math.hypot(px-MZ.cx,py-MZ.cy)>span*.4||MZ.cs!==span){MZ.cx=px;MZ.cy=py;MZ.cs=span;const r=span*2.1*S,x=(px-W/2)*S,z=(py-HO)*S;MZ.L=SEGS.filter(s=>s.k!==2&&Math.abs(s.mx-x)<r+s.len/2&&Math.abs(s.mz-z)<r+s.len/2)}
+ const X=v=>R+(v/S+W/2-px)*sc,Y=v=>R+(v/S+HO-py)*sc,a=clamp((170-span)/60,0,1);mg.globalAlpha=a;mg.lineCap='round';
  for(const [c,e] of[['#20262b',3],['#dfe4e6',0]])for(const big of[0,1]){mg.strokeStyle=c==='#dfe4e6'&&big?'#ffd977':c;mg.lineWidth=(big?13:7.5)/S*sc+e;mg.beginPath();for(const s of MZ.L)if(!!s.k==big){mg.moveTo(X(s.x1),Y(s.z1));mg.lineTo(X(s.x2),Y(s.z2))}mg.stroke()}
  if(span<100){const N=new Map();for(const s of MZ.L){if(!s.nm)continue;const d=Math.hypot(X(s.mx)-R,Y(s.mz)-R);if(d>R*.72||d<24)continue;const o=N.get(s.nm);if(!o||s.len>o.len)N.set(s.nm,s)}
   mg.font='bold 17px Helvetica,Arial,sans-serif';mg.textAlign='center';mg.textBaseline='middle';mg.lineWidth=4;mg.strokeStyle='#fff';mg.fillStyle='#14181b';const put=[];
   for(const s of[...N.values()].sort((a,b)=>b.len-a.len)){if(put.length>5)break;const x=X(s.mx),y=Y(s.mz);if(put.some(p=>Math.hypot(p[0]-x,p[1]-y)<46))continue;put.push([x,y]);let t=Math.atan2(s.z2-s.z1,s.x2-s.x1);if(t>Math.PI/2)t-=Math.PI;if(t<=-Math.PI/2)t+=Math.PI;mg.save();mg.translate(x,y);mg.rotate(t);const n=shortName(s.nm);mg.strokeText(n,0,0);mg.fillText(n,0,0);mg.restore()}}
  mg.globalAlpha=1}
 function drawMini(){const R=118,span=st.mz||260;mg.save();mg.clearRect(0,0,236,236);mg.beginPath();mg.arc(R,R,R,0,7);mg.clip();
- const k=miniImg.width/W,px=car.x/S+W/2,py=car.z/S+H/2;mg.fillStyle='#1e3a44';mg.fillRect(0,0,236,236);
+ const k=miniImg.width/W,px=car.x/S+W/2,py=car.z/S+HO;mg.fillStyle='#1e3a44';mg.fillRect(0,0,236,236);
  const im=span<200&&MAPS.hi||MAPS.lo||miniImg,q=im.width/W;if(im.width)drawClip(mg,im,(px-span)*q,(py-span)*q,span*2*q,span*2*q,0,0,236,236);
  const sc=236/(span*2);const dot=(qx,qy,c,r)=>{let dx=(qx-px)*sc,dy=(qy-py)*sc;const d=Math.hypot(dx,dy);if(d>R-8){dx*=(R-8)/d;dy*=(R-8)/d}mg.beginPath();mg.arc(R+dx,R+dy,r,0,7);mg.fillStyle=c;mg.fill();mg.lineWidth=2;mg.strokeStyle='#111';mg.stroke()};
  if(span<170)miniRoads(px,py,span,sc,R);
  LM.forEach(l=>{if(Math.hypot(l.p[0]-px,l.p[1]-py)<Math.min(span*1.4,900))dot(l.p[0],l.p[1],st.found.includes(l.id)?'#ffc531':'#fff',6)});
- st.pins.forEach(p=>dot(p.x/S+W/2,p.z/S+H/2,'#4aa3ff',6));
- EXT.mini&&EXT.mini(mg,(x,z)=>[R+(x/S+W/2-px)*sc,R+(z/S+H/2-py)*sc]);
- if(tgt.visible)dot(tgt.position.x/S+W/2,tgt.position.z/S+H/2,race?'#ff8a2a':'#3dff9a',10);
+ st.pins.forEach(p=>dot(p.x/S+W/2,p.z/S+HO,'#4aa3ff',6));
+ EXT.mini&&EXT.mini(mg,(x,z)=>[R+(x/S+W/2-px)*sc,R+(z/S+HO-py)*sc]);
+ if(tgt.visible)dot(tgt.position.x/S+W/2,tgt.position.z/S+HO,race?'#ff8a2a':'#3dff9a',10);
  mg.translate(R,R);mg.rotate(car.h);mg.beginPath();mg.moveTo(0,-15);mg.lineTo(10,11);mg.lineTo(-10,11);mg.closePath();mg.fillStyle='#ff3b30';mg.fill();mg.lineWidth=2;mg.strokeStyle='#fff';mg.stroke();mg.restore()}
 
 /* ---------- driving ---------- */
@@ -866,7 +876,7 @@ function step(dt){if(!CITY)return;const FLd=window.FL&&FL.load,PRE=!playing&&!FL
  const u=carG.userData;const cyy=hAt(car.x,car.z),sf=Math.sin(car.h)*2.3,cf=-Math.cos(car.h)*2.3;carG.position.set(car.x,cyy+.31+(car.air||0),car.z);carG.rotation.y=-car.h;{const q=Math.atan2(hAt(car.x+sf,car.z+cf)-hAt(car.x-sf,car.z-cf),4.6);car.tp=car.tp===undefined||!playing||!ARC.on()?q:car.tp+((car.air>.05?clamp(car.vy*.028,-.3,.3):q)-car.tp)*Math.min(1,dt*(car.air>.05?4:20));carG.rotation.x=car.tp}motion(dt,u);
  u.wheels.forEach(w=>w.rotation.x-=car.v*dt/u.wr);u.pivots.forEach(p=>p.rotation.y=-MO.st);u.br.color.setHex(car.braking?0xff2a2a:env.night>.9?0xb01818:0x7a0d0d);
  cam(dt);const here=playing||window.FL&&FL.at,fxp=here?car.x:wx(410),fzp=here?car.z:wz(1215);tilePump(FLd?3:1);updateTrees(fxp,fzp);updateHouses(fxp,fzp);if(maskData&&(acc===0||true))updateTiles(fxp,fzp);
- moveFerry(time);
+ moveFerry(time);if(LZR.length)layRoads(camOverride?camera.position.x:fxp,camOverride?camera.position.z:fzp,3);
  const cp=camera.position;sky.position.copy(cp);shared.camPos.value.copy(cp);shared.time.value=time;shared.carPos.value.set(car.x,0,car.z);shared.carDir.value.set(Math.sin(car.h),-Math.cos(car.h));
  headL.position.set(car.x+Math.sin(car.h)*14,cyy+3,car.z-Math.cos(car.h)*14);
  if(rain.visible){rain.position.set(cp.x,cp.y-12,cp.z);const p=rainG.attributes.position;for(let i=0;i<rainN;i++){let y=p.array[i*6+1]-70*dt;if(y<0)y+=45;p.array[i*6+1]=y;p.array[i*6+4]=y-1.8}p.needsUpdate=true}
