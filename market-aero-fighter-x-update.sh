@@ -3,7 +3,7 @@
 # Changes no other game. Uses the saved read-only key, so there is nothing to paste. Backs up the page settings first. Safe to run again.
 set -uo pipefail
 MD=/home/marketdeploy/Zachs_App_Market_HTTPS_Ready; ST="$MD/market-plus/state"
-REPO=PNW326/zachs-market; COMMIT=28eebded23c55f2296b690c13e802cf3640c4d84
+REPO=PNW326/zachs-market; COMMIT=752b3ad505b61408cd07dd41be4b977415233961
 GID=aero-fighter-x; SHA=995fd0fe22aee08e3626b7834bee06b48e78b4965c5f2f21c0dc3eeb063ce1f6
 BIN=/usr/local/bin/zachsapps-autosync; LOG=/var/log/zachsapps-autosync.log
 say(){ printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
