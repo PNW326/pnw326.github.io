@@ -53,6 +53,7 @@ import sys,json;sys.path.insert(0,'/app')
 import deluxe
 from common import atomic_json,load
 T="""• Brian H. joins the crew, and his Bigfoot luck brings mystery fish in faster
+• Everybody has their own hands in Bumper Boats and the seaplane
 • Bumper Boats starts right away and runs smoother on phones
 • River trips: your crew sit in the bow, and your own arms work the oars
 • Westport: run the bar, fight giant bluefin from the chair and weigh them at the dock
