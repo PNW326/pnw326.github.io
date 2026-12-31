@@ -3,7 +3,7 @@
 # Same checks as the admin page: same app ID, same signing key, higher build number. Changes only this game.
 # Backs up first. Run by psd-phone-update.sh; as root:  bash market-psd-app-update.sh /root/psd-app.apk
 set -uo pipefail
-APK=${1:-/root/psd-app.apk}; WANT=c048aa9330118ae1fae069736c56be220b58b53c375fc44b30738d3f06cb7e09
+APK=${1:-/root/psd-app.apk}; WANT=c682e900da98f3592792815782962c14c6a5edc288c86fba6db5d7ba333d0d31
 MD=${MD:-/home/marketdeploy/Zachs_App_Market_HTTPS_Ready}; ST="$MD/market-plus/state"; KEYF=${KEYF:-/etc/zachsapps/github-read.key}; BKD=${BKD:-/root}
 REPO=PNW326/zachs-market; COMMIT=f3eca567fe0049a10500cc31afa2968c41a3bf36; GID=puget-sound-derby
 BLURB="Salmon on Puget Sound, giant bluefin off Westport, razor clams at Grayland. Fish, run charters, race the crew and fly a seaplane from Mount Rainier to Cape Flattery."
@@ -52,7 +52,8 @@ docker exec -i "$C" python3 - <<'PY' || echo "  NOTE: the What's new notes didn'
 import sys,json;sys.path.insert(0,'/app')
 import deluxe
 from common import atomic_json,load
-T="""• Westport: run the bar, fight giant bluefin from the chair and weigh them at the dock
+T="""• Bumper Boats starts right away and runs smoother on phones
+• Westport: run the bar, fight giant bluefin from the chair and weigh them at the dock
 • Charter captain: take three of the crew out for tips
 • Fly the coast from Tokeland and Grayland to Cape Flattery
 • Razor clams at Grayland, and a dig-off against the crew
@@ -71,5 +72,5 @@ say "5. Checking the site"
 R=$(curl -s "${SITE:-https://zachsapps.org}/api/arcade?play=1" | python3 -c 'import json,sys
 g=[g for g in json.load(sys.stdin)["games"] if g["id"]=="puget-sound-derby"]
 print("yes" if g and "'"$WANT"'" in json.dumps(g[0]) else "no")' 2>/dev/null)
-if [ "${R:-no}" = yes ]; then echo "  PUGET SOUND DERBY BUILD 116 IS ON THE SITE"; else echo "  $(printf '%s' "$OUT" | tail -1). Open zachsapps.org to see it."; fi
+if [ "${R:-no}" = yes ]; then echo "  PUGET SOUND DERBY BUILD 117 IS ON THE SITE"; else echo "  $(printf '%s' "$OUT" | tail -1). Open zachsapps.org to see it."; fi
 say "Done!"
