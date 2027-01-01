@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Run in Termux on the phone: finds the downloaded Puget Sound Derby.apk, sends it to the ZachsApps.org server and publishes it.
-WANT=db3e6eeb6be356df778649c5c66e330aeaa654999b9f7e5d41b7c4617b5e7de7; SIZE=108257445; H=root@164.92.86.252
-SCRIPT=https://raw.githubusercontent.com/PNW326/pnw326.github.io/9bcf1ef08ba4351eb1ff5e860437a3e275b4bd04/market-psd-app-update.sh
+WANT=d55ef1c44cfd06da3b9db62857b09988908be8da5f7181a9a0c3e17405865fbd; SIZE=108257445; H=root@164.92.86.252
+SCRIPT=https://raw.githubusercontent.com/PNW326/pnw326.github.io/a08bea6e930d70deefa41a12edc52c9a3a98f841/market-psd-app-update.sh
 # the St. Helens, Olympics and tuna leaderboards: skips itself if they are already on the site
 BOARDS=https://raw.githubusercontent.com/PNW326/pnw326.github.io/a53ae24c687fa3c697d49fae0e73aeb6fb8b506f/market-mountain-boards-update.sh
 SD=${SD:-/sdcard}; KEYP=${KEYP:-$HOME/.ssh/zm}; O="-i $KEYP -o ServerAliveInterval=30"
