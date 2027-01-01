@@ -3,7 +3,7 @@
 # Same checks as the admin page: same app ID, same signing key, higher build number. Changes only this game.
 # Backs up first. Run by psd-phone-update.sh; as root:  bash market-psd-app-update.sh /root/psd-app.apk
 set -uo pipefail
-APK=${1:-/root/psd-app.apk}; WANT=d55ef1c44cfd06da3b9db62857b09988908be8da5f7181a9a0c3e17405865fbd
+APK=${1:-/root/psd-app.apk}; WANT=640855680df7719b9a5cd5ff7e239c4e8be3058fa39c751ee0d42aeb66468dbd
 MD=${MD:-/home/marketdeploy/Zachs_App_Market_HTTPS_Ready}; ST="$MD/market-plus/state"; KEYF=${KEYF:-/etc/zachsapps/github-read.key}; BKD=${BKD:-/root}
 REPO=PNW326/zachs-market; COMMIT=f3eca567fe0049a10500cc31afa2968c41a3bf36; GID=puget-sound-derby
 BLURB="Salmon on Puget Sound, giant bluefin off Westport, razor clams at Grayland. Fish, run charters, race the crew and fly a seaplane from Mount Rainier to Cape Flattery."
